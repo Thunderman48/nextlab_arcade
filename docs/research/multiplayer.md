@@ -2,13 +2,17 @@
 
 Research notes from 2026-12-07. Free-plan limits change over time, so check them again before building.
 
-**Decision:** option 1 (direct WebRTC) is the main plan; option 2 (online relay server) is the backup. See `../arcade-plan.md`.
+**Decision:** option 1 (direct WebRTC) is the main plan, with public Nostr relays introducing the computers; option 2 (online relay server) is the backup. See `../arcade-plan.md`.
 
 ## The problem
 The arcade is a static site on GitHub Pages, which can't run a server. Each computer has at most 2 players, so games for 3 or more players need several computers talking to each other.
 
 ## Option 1: direct connection between computers (WebRTC) — main plan
 Computers send game data straight to each other. The Trystero library handles the setup; it needs a service only to introduce the computers to each other (it supports BitTorrent, Nostr, MQTT, IPFS, Supabase and Firebase for this). After that, game data doesn't pass through any server.
+
+**Introduction service: Nostr** (decided 2026-12-07, replacing Supabase). Public Nostr relays need no account, keys or project setup, and Trystero connects to several relays at once, so one relay going down doesn't stop it.
+
+**Test (2026-12-07):** a test page (`tools/net-test/`, now removed; see commit `00adcd7`) checked UDP, joined a room through Nostr, showed the connection type and ping, and let players move a dot by keyboard or touch. It worked in the team's own test, and in an automated test with emulated desktop, iPad and phone browsers on one computer (direct connection, 1–3 ms ping, 30 position updates a second).
 
 - **Good:** lowest delay; free; no message limits.
 - **Risk:** school networks. A network that blocks UDP traffic stops direct connections; then only a relay over TCP port 443 (a TURN server) gets through.

@@ -19,8 +19,7 @@ shared/               code every game uses
   results.js          end-of-run screen
   leaderboard.js      top scores per game
 vendor/phaser.min.js  local copy of Phaser 3
-vendor/trystero/      local copies of Trystero (direct connections between computers)
-tools/net-test/       network test page for multiplayer (not a game)
+vendor/trystero/      local copy of Trystero, Nostr version (direct connections between computers)
 CREDITS.md            every outside asset and its creator
 ```
 
@@ -34,9 +33,9 @@ CREDITS.md            every outside asset and its creator
 - Games for 3 or more players need several computers.
 
 ### Connecting computers
-- **Main plan:** direct connections between computers (WebRTC), using the Trystero library. Supabase introduces the computers to each other; after that, game data goes straight between them.
+- **Main plan:** direct connections between computers (WebRTC), using the Trystero library. Public Nostr relays introduce the computers to each other (no account or setup); after that, game data goes straight between them. Changed from Supabase on 2026-12-07.
 - **Backup:** if the school network blocks direct connections, use an online relay server instead. Photon or Cloudflare; not chosen yet.
-- **Test early:** before building networked games, try the test page `tools/net-test/` on the school network (how to use it: `tools/net-test/README.md`). The test page introduces computers through public Nostr relays (no setup) and works on iPads and phones too.
+- **Tested:** on 2026-12-07 a small test page connected devices directly through Nostr, and the team confirmed it works. The page has been removed; it is in the git history (commit `00adcd7`, `tools/net-test/`) if it's needed again, for example to check the booth network.
 - Other multiplayer details (who runs the match, teams, what happens offline) are decided per game.
 - Research notes: `research/multiplayer.md`.
 
@@ -64,3 +63,4 @@ To be chosen from the 26 approved ideas in `game-options.md`.
 - [ ] How many games should the arcade launch with?
 - [ ] Which relay server is the backup: Photon or Cloudflare?
 - [ ] Which service runs the cloud leaderboards?
+- [ ] Has the multiplayer connection been tried on the school network or booth Wi-Fi?
