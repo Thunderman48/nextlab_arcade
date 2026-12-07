@@ -34,6 +34,9 @@ CREDITS.md            every outside asset and its creator
 ### Connecting computers
 - **Main plan:** direct connections between computers (WebRTC), using the Trystero library. Supabase introduces the computers to each other; after that, game data goes straight between them.
 - **Backup:** if the school network blocks direct connections, use an online relay server instead. Photon or Cloudflare; not chosen yet.
+- **Test early:** before building networked games, make a tiny test page and try it on the school network.
+- Other multiplayer details (who runs the match, teams, what happens offline) are decided per game.
+- Research notes: `research/multiplayer.md`.
 
 | Player | Keyboard |
 | --- | --- |
