@@ -8,12 +8,13 @@ Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Re
 - `docs/arcade-plan.md`: how the arcade is put together, booth setup, game lineup, open questions
 - `docs/direction.md`: the style the team likes and the rules every game follows
 - `docs/game-options.md`: every approved game idea, numbered 1–26
-- `docs/concepts/`: detailed design docs for individual games
+- `docs/concepts/`: detailed design docs for individual games (none yet)
 
 ## Rules for every game
 - One run or match per visitor, about 10–15 minutes, with a clear ending screen. No replaying needed.
 - Real-time action that feels like a video game, not a board game on a screen.
-- Simple controls. Local multiplayer for 1–4 players: shared keyboard for 2, USB gamepads for up to 4.
+- Simple controls. Up to 2 players per computer, sharing one keyboard. No gamepads.
+- Games for 3 or more players need several computers. How the computers connect is not decided yet (see `docs/arcade-plan.md`).
 - Solo play wherever the design allows.
 - Korean is the main language on screen; prefer icons over text.
 
@@ -21,8 +22,8 @@ Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Re
 - Static site on GitHub Pages: no server, no build step, no package manager needed to run it.
 - Phaser 3 and plain JavaScript (ES modules). Keep a local copy of Phaser in `vendor/`; don't load it from a CDN, because booth Wi-Fi may be unreliable.
 - Each game lives in its own folder, `games/<slug>/`, with its own `index.html`, and runs on its own.
-- Shared code lives in `shared/`: input (keyboard and gamepad mapping for players 1–4), sound effects, the results screen, and the leaderboard.
-- Leaderboards and saved data use `localStorage`, wrapped in try/catch.
+- Shared code lives in `shared/`: input (keyboard mapping for players 1 and 2), sound effects, the results screen, and the leaderboard.
+- Leaderboards and saved data use `localStorage` for now, wrapped in try/catch. Cloud leaderboards are being discussed; don't build them until `docs/arcade-plan.md` says so.
 - Game data (items, upgrades, levels) goes in JSON files inside the game's folder.
 - All art and sound is original or CC0. List every outside asset and its creator in `CREDITS.md`. Never draw characters owned by others.
 - Every game has a "back to arcade" button and returns to the arcade page after a minute without input.

@@ -4,6 +4,8 @@ All 26 approved game ideas. No game has been chosen for the arcade yet (see `arc
 
 Every option is one run or match of about 10–15 minutes.
 
+Each computer has at most 2 players (one shared keyboard, no gamepads). Where a game lists 3–4 players, it needs more than one computer.
+
 | # | Option | Genre mix | Solo play | Players per PC | Run length | Build effort |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Upgrade Duel | Arena shooter + upgrade cards | Vs computer | 2 (4 with 2v2) | 10 min | Medium |
@@ -42,7 +44,7 @@ Two players fight in a small side-view arena with guns and one-hit health bars. 
 
 - **Upgrades:** bouncing bullets, homing shots, a double jump, a shield, explosions on hit, bigger but slower bullets. They stack into silly builds people love to watch.
 - **Our twist:** the round winner adds one stage hazard (spikes, low gravity, a moving wall) instead of an upgrade. Leading gets harder, not just staying ahead.
-- **Solo:** against a simple computer opponent. **Party:** 2v2 with gamepads.
+- **Solo:** against a simple computer opponent. **Party:** 2v2.
 - **Build plan:** movement and shooting first; then cards as a data file (about 30); then about 12 hand-made arenas.
 - **Good:** 2 players per computer, so the line moves; comebacks are exciting to watch; it's a real action game.
 - **Bad:** a big skill gap makes one-sided games; a good computer opponent takes real work.
@@ -51,7 +53,7 @@ Two players fight in a small side-view arena with guns and one-hit health bars. 
 In these games the team is its own worst enemy: friendly fire, shared controls, physics that drag everyone down. Each serves 2–4 people per computer.
 
 ### 2. Rescue Team HQ (chaotic base management)
-2–4 players run a rescue base for 3 "days": take jobs, carry items, heal clients. Items can be thrown, and they hit teammates. Heavy clients need two players carrying at once, each steering their own side. Full design: `concepts/rescue-team-hq.md`.
+2–4 players run a rescue base for 3 "days": take jobs, carry items, heal clients. Items can be thrown, and they hit teammates. Heavy clients need two players carrying at once, each steering their own side.
 
 - **Good:** biggest crowd draw; easy to learn.
 - **Bad:** weak alone; closest to existing games (Overcooked).

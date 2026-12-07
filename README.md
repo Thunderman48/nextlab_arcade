@@ -1,6 +1,6 @@
 # nextlab_arcade
 
-A browser arcade of small, chaotic party games for our school club's festival booth, hosted on GitHub Pages.
+A browser arcade of small games for our school club's festival booth, hosted on GitHub Pages.
 
 **Status:** planning. See `docs/` for the plans:
 
