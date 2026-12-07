@@ -16,7 +16,7 @@ const report = { stun: null, via: null, room: null, relays: null, errors: [], pe
 
 // ---------- log ----------
 function log(msg) {
-  const t = new Date().toLocaleTimeString('ko-KR', { hour12: false })
+  const t = new Date().toLocaleTimeString('en-GB')
   $('log').textContent += `[${t}] ${msg}\n`
   $('log').scrollTop = $('log').scrollHeight
 }
@@ -225,11 +225,13 @@ async function connectionInfo(pc) {
   if (!pair) return null
   const local = stats.get(pair.localCandidateId) || {}
   const remote = stats.get(pair.remoteCandidateId) || {}
-  let kind = 'p2p'
+  let kind = 'p2p' // a public (STUN) address is involved
   if (local.candidateType === 'relay' || remote.candidateType === 'relay') kind = 'relay'
-  else if (local.candidateType === 'host' && remote.candidateType === 'host') kind = 'lan'
+  else if (local.candidateType !== 'srflx' && remote.candidateType !== 'srflx') kind = 'lan' // host or peer-reflexive
   return { kind, protocol: local.relayProtocol ? `${local.protocol}→${local.relayProtocol}` : local.protocol }
 }
+
+const waitingText = () => peers.size ? `🔌 ${peers.size}대 연결됨` : '다른 컴퓨터를 기다리는 중'
 
 const KIND_LABEL = {
   lan: '🏠 같은 네트워크 직접',
@@ -250,11 +252,11 @@ async function tickInner() {
     const open = sockets.filter(ws => ws.readyState === WebSocket.OPEN).length
     report.relays = `${open}/${sockets.length}`
     if (!report.errors.includes('relay-failed')) {
-      if (open > 0) setRoomStatus(`✅ 소개 서버 연결됨 (${open}/${sockets.length}) · 다른 컴퓨터를 기다리는 중`, 'ok')
+      if (open > 0) setRoomStatus(`✅ 소개 서버 연결됨 (${open}/${sockets.length}) · ${waitingText()}`, 'ok')
       else if (sockets.length) setRoomStatus(`⏳ 소개 서버 연결 중 (0/${sockets.length})`, 'warn')
     }
   } else if (!report.errors.includes('relay-failed')) {
-    setRoomStatus('✅ 접속 요청 보냄 · 다른 컴퓨터를 기다리는 중', 'ok')
+    setRoomStatus(`✅ 접속 요청 보냄 · ${waitingText()}`, 'ok')
   }
 
   const info = room.getPeers()
@@ -390,8 +392,8 @@ function frame(now) {
   me.y = Math.max(12, Math.min(H - 12, me.y + (dy / len) * SPEED * dt))
 
   sendAcc += dt
-  if (sendPos && sendAcc >= 1 / SEND_HZ) {
-    sendAcc = 0
+  if (sendPos && sendAcc >= 1 / SEND_HZ - 0.002) {
+    sendAcc = Math.min(sendAcc - 1 / SEND_HZ, 1 / SEND_HZ)
     sendPos([Math.round(me.x), Math.round(me.y)]).catch(() => {})
   }
 

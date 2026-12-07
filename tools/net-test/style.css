@@ -1,5 +1,6 @@
 :root { color-scheme: dark; --bg: #14161f; --card: #1e2130; --line: #33384d; --text: #e8eaf2; --muted: #8a90a8; --ok: #4ade80; --warn: #facc15; --bad: #f87171; --accent: #60a5fa; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
 header { padding: 16px 24px 0; }
 h1 { margin: 0; font-size: 24px; }
