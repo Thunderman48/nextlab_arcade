@@ -1,0 +1,28 @@
+# nextlab_arcade
+
+A browser arcade of small games for our school club's festival booth. One arcade page links to several small games. Visitors pick a game, play one complete run or match (about 10–15 minutes), and leave.
+
+Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Read `docs/` before building anything.** If the code and the docs disagree, the docs win; ask before changing a planned decision, and update the docs when a decision changes.
+
+## Planning docs
+- `docs/arcade-plan.md`: how the arcade is put together, booth setup, game lineup, open questions
+- `docs/direction.md`: the style the team likes and the rules every game follows
+- `docs/game-options.md`: every approved game idea, numbered 1–26
+- `docs/concepts/`: detailed design docs for individual games
+
+## Rules for every game
+- One run or match per visitor, about 10–15 minutes, with a clear ending screen. No replaying needed.
+- Real-time action that feels like a video game, not a board game on a screen.
+- Simple controls. Local multiplayer for 1–4 players: shared keyboard for 2, USB gamepads for up to 4.
+- Solo play wherever the design allows.
+- Korean is the main language on screen; prefer icons over text.
+
+## Tech rules
+- Static site on GitHub Pages: no server, no build step, no package manager needed to run it.
+- Phaser 3 and plain JavaScript (ES modules). Keep a local copy of Phaser in `vendor/`; don't load it from a CDN, because booth Wi-Fi may be unreliable.
+- Each game lives in its own folder, `games/<slug>/`, with its own `index.html`, and runs on its own.
+- Shared code lives in `shared/`: input (keyboard and gamepad mapping for players 1–4), sound effects, the results screen, and the leaderboard.
+- Leaderboards and saved data use `localStorage`, wrapped in try/catch.
+- Game data (items, upgrades, levels) goes in JSON files inside the game's folder.
+- All art and sound is original or CC0. List every outside asset and its creator in `CREDITS.md`. Never draw characters owned by others.
+- Every game has a "back to arcade" button and returns to the arcade page after a minute without input.
