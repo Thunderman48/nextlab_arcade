@@ -29,7 +29,11 @@ CREDITS.md            every outside asset and its creator
 
 ### Players and controls
 - No gamepads. Each computer has at most 2 players, sharing one keyboard.
-- Games for 3 or more players need several computers. How the computers connect is not decided yet.
+- Games for 3 or more players need several computers.
+
+### Connecting computers
+- **Main plan:** direct connections between computers (WebRTC), using the Trystero library. Supabase introduces the computers to each other; after that, game data goes straight between them.
+- **Backup:** if the school network blocks direct connections, use an online relay server instead. Photon or Cloudflare; not chosen yet.
 
 | Player | Keyboard |
 | --- | --- |
@@ -53,5 +57,5 @@ To be chosen from the 26 approved ideas in `game-options.md`.
 - [ ] How many team members can write code?
 - [ ] How many computers and monitors will the booth have?
 - [ ] How many games should the arcade launch with?
-- [ ] How should computers connect for games with 3 or more players?
+- [ ] Which relay server is the backup: Photon or Cloudflare?
 - [ ] Which service runs the cloud leaderboards?
