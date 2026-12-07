@@ -12,7 +12,7 @@ Computers send game data straight to each other. The Trystero library handles th
 
 **Introduction service: Nostr** (decided 2026-12-07, replacing Supabase). Public Nostr relays need no account, keys or project setup, and Trystero connects to several relays at once, so one relay going down doesn't stop it.
 
-**Test (2026-12-07):** a test page (`tools/net-test/`, now removed; see commit `00adcd7`) checked UDP, joined a room through Nostr, showed the connection type and ping, and let players move a dot by keyboard or touch. It worked in the team's own test, and in an automated test with emulated desktop, iPad and phone browsers on one computer (direct connection, 1–3 ms ping, 30 position updates a second).
+**Test (2026-12-07):** a test page (`tools/net-test/`, now removed; see commit `00adcd7`) checked UDP, joined a room through Nostr, showed the connection type and ping, and let players move a dot by keyboard or touch. It worked in the team's own test on the school network, and in an automated test with emulated desktop, iPad and phone browsers on one computer (direct connection, 1–3 ms ping, 30 position updates a second).
 
 - **Good:** lowest delay; free; no message limits.
 - **Risk:** school networks. A network that blocks UDP traffic stops direct connections; then only a relay over TCP port 443 (a TURN server) gets through.

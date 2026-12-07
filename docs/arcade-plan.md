@@ -35,7 +35,7 @@ CREDITS.md            every outside asset and its creator
 ### Connecting computers
 - **Main plan:** direct connections between computers (WebRTC), using the Trystero library. Public Nostr relays introduce the computers to each other (no account or setup); after that, game data goes straight between them. Changed from Supabase on 2026-12-07.
 - **Backup:** if the school network blocks direct connections, use an online relay server instead. Photon or Cloudflare; not chosen yet.
-- **Tested:** on 2026-12-07 a small test page connected devices directly through Nostr, and the team confirmed it works. The page has been removed; it is in the git history (commit `00adcd7`, `tools/net-test/`) if it's needed again, for example to check the booth network.
+- **Tested:** on 2026-12-07 a small test page connected devices directly through Nostr on the school network, and the team confirmed it works. The page has been removed; it is in the git history (commit `00adcd7`, `tools/net-test/`) if it's needed again, for example to check the booth network.
 - Other multiplayer details (who runs the match, teams, what happens offline) are decided per game.
 - Research notes: `research/multiplayer.md`.
 
@@ -63,4 +63,4 @@ To be chosen from the 26 approved ideas in `game-options.md`.
 - [ ] How many games should the arcade launch with?
 - [ ] Which relay server is the backup: Photon or Cloudflare?
 - [ ] Which service runs the cloud leaderboards?
-- [ ] Has the multiplayer connection been tried on the school network or booth Wi-Fi?
+- [x] Has the multiplayer connection been tried on the school network? Yes: it works (2026-12-07).
