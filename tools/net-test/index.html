@@ -2,14 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>🌐 네트워크 테스트 · nextlab arcade</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <h1>🌐 멀티플레이 네트워크 테스트</h1>
-  <p class="sub">컴퓨터 2대 이상에서 이 페이지를 열고, 같은 방 코드로 접속하세요.</p>
+  <p class="sub">컴퓨터·태블릿·휴대폰 2대 이상에서 이 페이지를 열고, 같은 방 코드로 접속하세요.</p>
 </header>
 
 <main>
@@ -23,24 +24,14 @@
   <section class="card" id="step-room">
     <h2>② 🚪 방 접속</h2>
     <div class="row">
-      <label>방 코드 <input id="room" value="booth-1" maxlength="32"></label>
-      <label>소개 서버
-        <select id="via">
-          <option value="nostr">Nostr (설정 없음)</option>
-          <option value="supabase">Supabase (계획된 방식)</option>
-        </select>
-      </label>
-    </div>
-    <div class="row" id="sb-fields" hidden>
-      <label>Supabase URL <input id="sb-url" placeholder="https://xxxx.supabase.co" size="34"></label>
-      <label>anon key <input id="sb-key" placeholder="eyJ..." size="34"></label>
+      <label>방 코드 <input id="room" value="booth-1" maxlength="32" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     </div>
     <details>
       <summary>⚙️ TURN 서버 (선택, UDP가 막혔을 때)</summary>
       <div class="row">
-        <label>URL <input id="turn-url" placeholder="turns:turn.example.com:443?transport=tcp" size="40"></label>
-        <label>username <input id="turn-user" size="14"></label>
-        <label>password <input id="turn-pass" type="password" size="14"></label>
+        <label>URL <input id="turn-url" placeholder="turns:turn.example.com:443?transport=tcp" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label>username <input id="turn-user" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label>password <input id="turn-pass" type="password"></label>
       </div>
     </details>
     <div class="row">
@@ -53,15 +44,15 @@
 
   <section class="card" id="step-peers">
     <h2>③ 🔌 연결된 컴퓨터</h2>
-    <table>
-      <thead><tr><th>🎨</th><th>컴퓨터</th><th>연결 방식</th><th>프로토콜</th><th>핑 (평균 / 최대)</th><th>받은 위치/초</th></tr></thead>
+    <div class="table-wrap"><table>
+      <thead><tr><th>🎨</th><th>컴퓨터</th><th>연결 방식</th><th>핑 (평균 / 최대)</th><th>받은 위치/초</th><th>프로토콜</th></tr></thead>
       <tbody id="peers"><tr><td colspan="6" class="muted">아직 없음</td></tr></tbody>
-    </table>
+    </table></div>
   </section>
 
   <section class="card" id="step-play">
     <h2>④ 🕹️ 움직여 보기</h2>
-    <p class="hint">WASD 또는 방향키로 내 점을 움직이세요. 다른 컴퓨터 화면에서 얼마나 부드럽게 따라오는지 보세요.</p>
+    <p class="hint">👆 화면을 누른 채 끌거나, ⌨️ WASD·방향키로 내 점(흰 테두리)을 움직이세요. 다른 화면에서 얼마나 부드럽게 따라오는지 보세요.</p>
     <canvas id="arena" width="640" height="360"></canvas>
   </section>
 
