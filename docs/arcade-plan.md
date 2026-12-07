@@ -41,6 +41,10 @@ CREDITS.md            every outside asset and its creator
 - After a minute without input, a game returns to the arcade page.
 - The arcade page plays a short demo when nobody is playing.
 
+## Leaderboards
+- Cloud leaderboards: yes. Every booth computer (and anyone at home) shares the same rankings.
+- The service is not chosen yet (Supabase was suggested). Scores are saved on the computer when the internet is down.
+
 ## Game lineup
 To be chosen from the 26 approved ideas in `game-options.md`.
 
@@ -50,4 +54,4 @@ To be chosen from the 26 approved ideas in `game-options.md`.
 - [ ] How many computers and monitors will the booth have?
 - [ ] How many games should the arcade launch with?
 - [ ] How should computers connect for games with 3 or more players?
-- [ ] Do we want cloud leaderboards shared across computers?
+- [ ] Which service runs the cloud leaderboards?

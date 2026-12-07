@@ -23,7 +23,7 @@ Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Re
 - Phaser 3 and plain JavaScript (ES modules). Keep a local copy of Phaser in `vendor/`; don't load it from a CDN, because booth Wi-Fi may be unreliable.
 - Each game lives in its own folder, `games/<slug>/`, with its own `index.html`, and runs on its own.
 - Shared code lives in `shared/`: input (keyboard mapping for players 1 and 2), sound effects, the results screen, and the leaderboard.
-- Leaderboards and saved data use `localStorage` for now, wrapped in try/catch. Cloud leaderboards are being discussed; don't build them until `docs/arcade-plan.md` says so.
+- Cloud leaderboards are planned, but the service isn't chosen yet (see `docs/arcade-plan.md`). Until then, and whenever the internet is down, scores use `localStorage`, wrapped in try/catch.
 - Game data (items, upgrades, levels) goes in JSON files inside the game's folder.
 - All art and sound is original or CC0. List every outside asset and its creator in `CREDITS.md`. Never draw characters owned by others.
 - Every game has a "back to arcade" button and returns to the arcade page after a minute without input.
