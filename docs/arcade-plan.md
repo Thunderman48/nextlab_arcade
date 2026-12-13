@@ -23,6 +23,11 @@ vendor/trystero/      local copy of Trystero, Nostr version (direct connections 
 CREDITS.md            every outside asset and its creator
 ```
 
+### UI style
+- **Chosen (2026-12-13): F · 스포츠 중계 (sports broadcast).** Every game and the arcade page share this one UI style.
+- The design is kit F on the "2차: UI 키트" page of the team's design canvas: https://claude.ai/artifact/Jni7wFyP9jmPhvqfxoyAsW#page-kits
+- It covers the in-game HUD (slanted score bars, LIVE tag, timer, "다시보기" replay captions, key hints), player tags, buttons, notifications, the upgrade pick, the results screen and the pause menu.
+
 ### The arcade page
 - One card per game: name, short description, number of players, and run length.
 - Works with a mouse or keyboard.

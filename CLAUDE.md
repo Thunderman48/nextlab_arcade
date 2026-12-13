@@ -18,6 +18,7 @@ Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Re
 - Games for 3 or more players need several computers, connected directly with WebRTC (Trystero), with an online relay server as the backup. See `docs/arcade-plan.md`.
 - Solo play wherever the design allows.
 - Korean is the main language on screen; prefer icons over text.
+- Every game uses the same UI style: F · 스포츠 중계 (sports broadcast). See `docs/arcade-plan.md`.
 
 ## Tech rules
 - Static site on GitHub Pages: no server, no build step, no package manager needed to run it.
