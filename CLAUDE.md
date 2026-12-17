@@ -10,6 +10,7 @@ Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Re
 - `docs/game-options.md`: every approved game idea, numbered 1–26
 - `docs/concepts/`: detailed design docs for individual games (none yet)
 - `docs/research/`: research notes behind decisions
+- `docs/ui-style.md`: exact colours, fonts, shapes and components of the UI style
 
 ## Rules for every game
 - One run or match per visitor, about 10–15 minutes, with a clear ending screen. No replaying needed.
@@ -19,7 +20,7 @@ Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Re
 - Solo play wherever the design allows.
 - No computer-controlled players (CPUs or bots) in any game, solo modes included.
 - Korean is the main language on screen; prefer icons over text.
-- Every game uses the same UI style: F · 스포츠 중계 (sports broadcast). See `docs/arcade-plan.md`.
+- Every game uses the same UI style: F · 스포츠 중계 (sports broadcast). Build it from `docs/ui-style.md`.
 
 ## Tech rules
 - Static site on GitHub Pages: no server, no build step, no package manager needed to run it.
