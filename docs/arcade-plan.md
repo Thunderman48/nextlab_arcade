@@ -29,6 +29,15 @@ CREDITS.md            every outside asset and its creator
 - Exact colours, fonts, shapes and components: `ui-style.md`.
 - It covers the in-game HUD (slanted score bars, LIVE tag, timer, "다시보기" replay captions, key hints), player tags, buttons, notifications, the upgrade pick, the results screen and the pause menu.
 
+### Arcade screens (2026-12-17)
+1. **Start:** the title, a play button, and a leaderboard showing only its title and the players with their points.
+2. **Nickname:** a pop-up asking for the player's nickname.
+3. **Game gallery** (the game selection screen; "game gallery" is only our planning name, not shown on screen): game cards with a picture of the game and its title; below them, the run length on the left and the player count as person icons on the right. The screen has a sort feature.
+4. **Getting ready:** how to play and joining, including connecting other computers for players 3–4.
+5. **Results:** the winner (multiplayer) or the points earned (solo), with the leaderboard of total points beside it.
+
+Scores are recorded automatically; there is no separate score-entry screen. Designs: page "4차: 아케이드 화면" of the design canvas, in two colour versions; the version isn't chosen yet.
+
 ### The arcade page
 - One card per game: name, number of players, and run length.
 - Korean first.
