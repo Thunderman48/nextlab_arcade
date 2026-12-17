@@ -4,6 +4,12 @@ Every game and the arcade page use this style (chosen 2026-12-13). Everything he
 
 Names, scores and labels shown in the kit (철수, 영희, 바게트, "10점 선취" and so on) are placeholders. Each game's design doc sets its own words and rules.
 
+## Text
+
+**No small filler text.** Show only the text a real game shows: titles, names, scores, timers, button labels and key prompts. No captions, section labels, hints or explanations the player doesn't need. Lots of small text makes a game look AI-made. When in doubt, leave it out.
+
+The small grey labels on the kit canvas ("버튼", "결과 화면" and so on) only name the parts of the kit. They are not part of the UI.
+
 ## Colours
 
 | Role | Hex | Used for |

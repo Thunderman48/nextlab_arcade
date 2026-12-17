@@ -20,6 +20,7 @@ Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Re
 - Solo play wherever the design allows.
 - No computer-controlled players (CPUs or bots) in any game, solo modes included.
 - Korean is the main language on screen; prefer icons over text.
+- **No small filler text.** Show only the text a real game shows: titles, names, scores, timers, button labels and key prompts. No captions, section labels, hints or explanations the player doesn't need. Lots of small text makes a game look AI-made. When in doubt, leave it out.
 - Every game uses the same UI style: F · 스포츠 중계 (sports broadcast). Build it from `docs/ui-style.md`.
 
 ## Tech rules
