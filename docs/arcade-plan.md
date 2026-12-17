@@ -1,6 +1,6 @@
 # Arcade Plan
 
-**Status:** planning. The game lineup is not chosen yet.
+**Status:** planning. The lineup is the approved ideas; game designs are still being written.
 
 nextlab_arcade is one web page that links to several small games, hosted on GitHub Pages. Each booth computer can run a different game, so more visitors play at once.
 
