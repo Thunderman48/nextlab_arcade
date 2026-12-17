@@ -15,7 +15,7 @@ games/<slug>/         one folder per game, each runs on its own
   assets/
 shared/               code every game uses
   input.js            keyboard mapping for players 1 and 2
-  sfx.js              sound effects generated in code
+  sfx.js              sound effects (arcade-themed; Claude Code decides how)
   results.js          end-of-run screen
   leaderboard.js      top scores per game
 vendor/phaser.min.js  local copy of Phaser 3
@@ -29,8 +29,7 @@ CREDITS.md            every outside asset and its creator
 - It covers the in-game HUD (slanted score bars, LIVE tag, timer, "다시보기" replay captions, key hints), player tags, buttons, notifications, the upgrade pick, the results screen and the pause menu.
 
 ### The arcade page
-- One card per game: name, short description, number of players, and run length.
-- Works with a mouse or keyboard.
+- One card per game: name, number of players, and run length.
 - Korean first.
 
 ### Players and controls
@@ -59,7 +58,7 @@ CREDITS.md            every outside asset and its creator
 - The service is not chosen yet (Supabase was suggested). Scores are saved on the computer when the internet is down.
 
 ## Game lineup
-To be chosen from the 26 approved ideas in `game-options.md`.
+The approved ideas in `game-options.md`. The build order is the order the user gives Claude Code.
 
 ## Open questions
 - [ ] When is the festival?

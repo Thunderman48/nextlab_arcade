@@ -17,6 +17,7 @@ Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Re
 - Simple controls. Up to 2 players per computer, sharing one keyboard. No gamepads.
 - Games for 3 or more players need several computers, connected directly with WebRTC (Trystero), with an online relay server as the backup. See `docs/arcade-plan.md`.
 - Solo play wherever the design allows.
+- No computer-controlled players (CPUs or bots) in any game, solo modes included.
 - Korean is the main language on screen; prefer icons over text.
 - Every game uses the same UI style: F · 스포츠 중계 (sports broadcast). See `docs/arcade-plan.md`.
 
@@ -28,4 +29,5 @@ Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Re
 - Cloud leaderboards are planned, but the service isn't chosen yet (see `docs/arcade-plan.md`). Until then, and whenever the internet is down, scores use `localStorage`, wrapped in try/catch.
 - Game data (items, upgrades, levels) goes in JSON files inside the game's folder.
 - All art and sound is original or CC0. List every outside asset and its creator in `CREDITS.md`. Never draw characters owned by others.
+- Sound and music are arcade-themed; how to make them is up to Claude Code.
 - Every game has a "back to arcade" button and returns to the arcade page after a minute without input.

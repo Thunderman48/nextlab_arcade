@@ -4,6 +4,8 @@ All 26 approved game ideas. No game has been chosen for the arcade yet (see `arc
 
 Every option is one run or match of about 10–15 minutes.
 
+**No computer-controlled players (decided 2026-12-17).** Where a description below says "Vs computer" or mentions computer teammates or opponents, that part is dropped. Solo modes are worked out again in each game's design doc.
+
 Each computer has at most 2 players (one shared keyboard, no gamepads). Where a game lists 3–4 players, it needs more than one computer.
 
 | # | Option | Genre mix | Solo play | Players per PC | Run length | Build effort |
