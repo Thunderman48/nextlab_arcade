@@ -1,0 +1,15 @@
+{
+  "width": 960,
+  "stages": [
+    { "name": "정원", "length": 4200, "bg": "green", "ground": "#86d47c", "mix": ["pit", "mud", "rake", "manhole", "hive"] },
+    { "name": "시장", "length": 4600, "bg": "orange", "ground": "#f3d68a", "mix": ["manhole", "cart", "mud", "pit", "rake", "hive"] },
+    { "name": "성당", "length": 4800, "bg": "purple", "ground": "#e9e4ff", "mix": ["river", "cart", "manhole", "hive", "pit", "rake"] }
+  ],
+  "every": 520,
+  "king": { "speed": 62, "soloSpeed": 48, "radius": 24, "see": 520, "dignity": 10 },
+  "guard": { "speed": 250, "accel": 1600, "radius": 20, "carrySpeed": 0.7, "throw": 520, "throwTime": 0.55, "shove": 260 },
+  "damage": { "fall": 2, "sting": 1, "rake": 1, "cart": 1, "throw": 1 },
+  "grudge": { "shove": 1, "throw": 3, "drop": 5 },
+  "score": { "dignity": 60, "shiny": 20, "par": 420, "perSecond": 2 },
+  "quotes": ["어허!", "무엄하도다!", "짐은 왕이다!", "아이고 허리야", "반짝반짝!", "저건 뭐냐?"]
+}
