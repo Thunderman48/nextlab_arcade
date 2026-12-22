@@ -1,6 +1,6 @@
 # Arcade Plan
 
-**Status:** planning. The lineup is the approved ideas; game designs are still being written.
+**Status:** prototype. All 26 approved ideas have a playable local (1–2 players, one keyboard) version, each with a short design doc in `concepts/`. The team still picks the final lineup.
 
 nextlab_arcade is one web page that links to several small games, hosted on GitHub Pages. Each booth computer can run a different game, so more visitors play at once.
 
@@ -28,6 +28,8 @@ shared/               code every game uses
   hud.js, pause.js, upgrade-pick.js   in-game kit components
   skins.js            game art style 굵은 선 (colours and how shapes are drawn)
   fx.js               particles, hit-stop, slow motion, cached layers
+  track.js            a smooth closed race track (racing games)
+  strikes.js          Helldivers-style arrow-code strikes
 vendor/phaser.min.js  local copy of Phaser 3.90.0
 vendor/fonts/         local copies of the three kit fonts
 vendor/trystero/      local copy of Trystero, Nostr version (direct connections between computers)
@@ -51,7 +53,7 @@ Scores are recorded automatically; there is no separate score-entry screen. Desi
 
 Additions in the prototype (2026-12-22), to be approved by the team:
 - Getting ready asks player 2's nickname when they join (`.` key), and player 2 can leave with `/`.
-- The game gallery has a back button (Esc).
+- The game gallery has a back button (Esc). With more than 8 games it has pages; left/right at the edge of the grid turn the page.
 - Screen text is Korean: "순위" instead of LEADERBOARD.
 - The leaderboard always shows this run's players, with their real rank, even below the top 8; a player who scored 0 is listed too.
 - On the gallery card and the getting-ready screen, optional player icons are faded (a 1–2 player game shows one solid and one faded person).
@@ -89,13 +91,44 @@ Additions in the prototype (2026-12-22), to be approved by the team:
 The approved ideas in `game-options.md`. The build order is the order the user gives Claude Code.
 
 ### Prototype (2026-12-22)
-The first three games, chosen because they are quick to build. Local play only (1–2 players on one keyboard); connecting computers comes later. Titles are working titles.
+Every approved idea has a prototype. Local play only (1–2 players on one keyboard); connecting computers comes later. Titles are working titles. Design notes for each game: `concepts/<folder>.md`.
 
 | # | Idea | Folder | Players | Notes |
 | --- | --- | --- | --- | --- |
-| 17 | Rocket office chairs → **로켓 의자** | `games/rocket-chairs/` | 2 | First to 10 ring-outs; the roof starts collapsing after 40 s each round |
-| 13 | One boat, four oars → **한배 탄 사이** | `games/one-boat/` | 1–2 | Solo: Q and E are the two oars. Duo: 1P E, 2P `.` One river to a waterfall, about 5 minutes |
-| 1 | Upgrade duel → **업그레이드 결투** | `games/upgrade-duel/` | 2 | First to 10; the loser picks 1 of 3 upgrade cards, the winner's round adds a trap |
+| 1 | Upgrade Duel → **업그레이드 결투** | `upgrade-duel` | 2 | First to 10; the loser picks an upgrade, the winner's round adds a trap |
+| 2 | Rescue Team HQ → **구조대 본부** | `rescue-hq` | 1–2 | 3 days; beds and bandages, two-person lifts, wet dogs, fires; thrown items hit teammates |
+| 3 | Expedition Crew → **탐험선 크루** | `expedition-crew` | 1–2 | Helm, two cannons (can hit your own hull), shield, repairs; 3 seas to a kraken |
+| 4 | Guild Radio → **길드 무전** | `guild-radio` | 1–2 + radio | Needs a second monitor: `games/guild-radio/radio.html` shows the map; the tabs talk over BroadcastChannel |
+| 5 | Hold the Drill → **드릴을 지켜라** | `hold-the-drill` | 1–2 | 8 waves, arrow-code strikes, friendly fire, drop pods, shuttle escape |
+| 6 | The Group Project → **조별과제** | `group-project` | 1–2 | Stations overnight; secret selfish goals revealed at the end; 무임승차상 |
+| 7 | Last Hit Raid → **막타 레이드** | `last-hit-raid` | 1–2 | 3 bosses; the last hit takes the treasure; the health bar hides below 25% |
+| 8 | K-Drama Disaster → **K-드라마 촬영장** | `kdrama` | 1–2 | Actor and camera swap each scene; replay through the filmed frame, then the NG reel |
+| 9 | Who Am I? → **누가 나야?** | `who-am-i` | 1–2 | 4 identical runners; control shuffles every 12 s |
+| 10 | 커닝 Panic → **커닝 패닉** | `cheat-panic` | 1–2 | Teacher's two-zone sight cone, suspicion meter, paper balls |
+| 11 | 배달 Rider Wars → **배달 라이더 워즈** | `delivery-wars` | 1–2 | One-screen city, star ratings, ram to steal orders |
+| 12 | Friendly Fire Extraction → **아군 사격 탈출작전** | `ff-extraction` | 1–2 | Steal the vault, carry it to extraction, hold out for the shuttle |
+| 13 | One Boat, Four Oars → **한배 탄 사이** | `one-boat` | 1–2 | One river to a waterfall, about 5 minutes |
+| 14 | Tilt Island → **기우뚱 섬** | `tilt-island` | 1–2 | The island sails toward its heavy side; carry crates and the anchor |
+| 15 | Cake Run → **케이크 배달** | `cake-run` | 1–2 | Two ends of one cake board; the stack sways and drops layers |
+| 16 | Noodle Knights → **국수 기사단** | `noodle-knights` | 2 | Top-down sumo with springy giant weapons; 5 arenas |
+| 17 | Rocket Office Chairs → **로켓 의자** | `rocket-chairs` | 2 | First to 10 ring-outs; the roof collapses after 40 s |
+| 18 | Escort the Idiot King → **바보 왕 호위대** | `idiot-king` | 1–2 | The king chases shiny things; shove, carry, throw; the worst guard is banished |
+| 19 | 병맛 Olympics → **병맛 올림픽** | `silly-olympics` | 1–2 | 5 events and a medal ceremony |
+| 20 | Dungeon Dive → **던전 다이브** | `dungeon-dive` | 1–2 | Sword combat, reward doors, 3 bosses, escape-or-deeper choice |
+| 21 | Mystery Dungeon Rescue → **구조 던전** | `rescue-dungeon` | 1–2 | Turn-based, 5 floors, the lost squirrel on the last |
+| 22 | Beat Dungeon → **비트 던전** | `beat-dungeon` | 1–2 | Move on the beat; forgiving timing, combo for good timing; DJ boss |
+| 23 | Visitor-Built Dungeon → **방문자 던전** | `visitor-dungeon` | 1–2 | Build a room (path always kept open), raid other visitors' rooms; saved on the booth PC |
+| 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 9 holes, shot cards, slimes |
+| 25 | Two-Seat Tanks → **2인승 탱크** | `two-seat-tank` | 1–2 | Co-op on one PC (see below); driver and gunner swap each stage |
+| 26 | Last Place Builds → **꼴찌의 역습** | `last-place` | 2 | Kart race; the player behind drops obstacles in front of the leader |
+
+**Changes from the plans, to be approved by the team** (details in each concept doc):
+- **2인승 탱크** is co-op (2 players share one tank against fortresses), because 2v2 needs 4 players and there are no computer opponents. 2v2 can come with connected computers.
+- **누가 나야?** has 2 players on 4 runners; runners nobody controls stand still (no computer racers).
+- **병맛 올림픽**: the three-legged sprint needs 4 players, so it became a sack race with the same rhythm idea.
+- **K-드라마 촬영장**: with 2 players the roles are actor and camera (they swap); the boom mic, dog and truck are scripted disasters. Solo: you run the camera.
+- **조별과제**: solo has no useless computer teammates; you do the project alone with your own secret goal.
+- Solo modes that the plan gave computer opponents (Upgrade Duel, Rocket Chairs, Noodle Knights, Last Place Builds, 커닝 Panic, Who Am I?) are 2-player only, or solo for points where the game allows it.
 
 ## Open questions
 - [ ] When is the festival?
@@ -109,5 +142,6 @@ The first three games, chosen because they are quick to build. Local play only (
 - [ ] Keep "처음부터" (restart) in the pause menu? It lets a visitor replay, against "one run per visitor".
 - [ ] Nickname filter: the public leaderboard needs a bad-word check.
 - [ ] Two visitors with the same nickname share one leaderboard entry. Is that OK?
-- [ ] Final Korean titles for the three prototype games.
+- [ ] Final Korean titles for the games.
+- [ ] Which games make the launch lineup, and which booth computer runs which? (길드 무전 needs a PC with two monitors.)
 - [x] Has the multiplayer connection been tried on the school network? Yes: it works (2026-12-07).

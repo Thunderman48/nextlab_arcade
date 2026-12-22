@@ -94,8 +94,10 @@ function galleryScreen() {
   function move(dx, dy) {
     const col = selected % 4
     let next = selected
-    if (dx) next = col + dx < 0 || col + dx > 3 ? selected : selected + dx
+    // at the edge of the grid, left/right turn the page (same row)
+    if (dx) next = col + dx < 0 ? selected - (PER_PAGE - 3) : col + dx > 3 ? selected + (PER_PAGE - 3) : selected + dx
     if (dy) next = selected + dy * 4
+    if (next >= list.length && Math.floor(next / PER_PAGE) > Math.floor(selected / PER_PAGE) && Math.floor((list.length - 1) / PER_PAGE) > Math.floor(selected / PER_PAGE)) next = list.length - 1
     if (next < 0 || next >= list.length) return
     selected = next
     sfx.move()
