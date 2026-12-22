@@ -1,0 +1,40 @@
+{
+ "length": 26000,
+ "island": {
+  "radius": 220,
+  "baseMass": 3.2,
+  "thrust": 210,
+  "drag": 0.9,
+  "crateSlow": 0.06,
+  "maxSpeed": 170
+ },
+ "slide": {
+  "crate": 360,
+  "anchor": 260,
+  "player": 230,
+  "friction": 2.2
+ },
+ "player": {
+  "mass": 1,
+  "accel": 900,
+  "speed": 190,
+  "swim": 2,
+  "radius": 18
+ },
+ "crateMass": 0.6,
+ "anchorMass": 2.4,
+ "startCrates": 2,
+ "score": {
+  "crate": 100,
+  "par": 330,
+  "perSecond": 4
+ },
+ "course": {
+  "rocks": 0.9,
+  "crates": 1.3,
+  "swells": 0.18,
+  "pools": 0.12,
+  "every": 420,
+  "width": 1100
+ }
+}
