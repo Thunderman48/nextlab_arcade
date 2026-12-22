@@ -1,0 +1,38 @@
+{
+ "length": 12000,
+ "width": 900,
+ "board": 170,
+ "end": {
+  "speed": 210,
+  "accel": 1100,
+  "gripSpeed": 0.5,
+  "radius": 18
+ },
+ "cake": {
+  "radius": 50,
+  "startLayers": 3,
+  "soloLayers": 2,
+  "max": 8,
+  "inertia": 0.0022,
+  "spring": 9,
+  "damp": 2.6,
+  "gripDamp": 6,
+  "limit": 1.0,
+  "perLayer": 0.07,
+  "jolt": 0.9
+ },
+ "street": {
+  "every": 380,
+  "stalls": 0.8,
+  "people": 1.6,
+  "kids": 0.25,
+  "puddles": 0.3,
+  "bumps": 0.22,
+  "layers": 0.35
+ },
+ "score": {
+  "layer": 150,
+  "par": 260,
+  "perSecond": 4
+ }
+}
