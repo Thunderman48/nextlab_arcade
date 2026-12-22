@@ -113,9 +113,18 @@ const freqOf = n => {
 }
 
 let musicTimer = null
+let musicStartAt = null
+let musicBpm = 120
+/** Beats (quarter notes) since the current song started, read from the audio clock; null before it starts. */
+export function musicBeats() {
+  if (!ctx || musicStartAt == null || ctx.state !== 'running') return null
+  return (ctx.currentTime - musicStartAt) / (60 / musicBpm)
+}
 export function music(song) {
   stopMusic()
   if (!song) return
+  musicBpm = song.bpm
+  musicStartAt = null
   const step = 60 / song.bpm / 2 // eighth notes
   const tracks = song.tracks.map(t => ({ ...t, notes: t.notes.trim().split(/\s+/) }))
   const len = Math.max(...tracks.map(t => t.notes.length))
@@ -126,6 +135,7 @@ export function music(song) {
     if (!a || a.state !== 'running') return
     if (next < a.currentTime) next = a.currentTime + 0.05
     while (next < a.currentTime + 0.2) {
+      if (musicStartAt == null) musicStartAt = next
       for (const t of tracks) {
         const f = freqOf(t.notes[i % t.notes.length])
         if (f) tone({ freq: f, dur: step * (t.len || 0.9), vol: t.vol || 0.2, type: t.type || 'square', out: musicGain, delay: next - a.currentTime })
@@ -138,4 +148,5 @@ export function music(song) {
 export function stopMusic() {
   clearInterval(musicTimer)
   musicTimer = null
+  musicStartAt = null
 }
