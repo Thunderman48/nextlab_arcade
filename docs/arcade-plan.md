@@ -13,6 +13,7 @@ games.json            which games the gallery shows, in order
 games/<slug>/         one folder per game, each runs on its own
   index.html
   main.js
+  card.jpg            gallery picture (a screenshot of the game)
   data/game.json      title, minutes, players, how-to-play text and keys
   data/rules.json     the game's numbers: items, upgrades, levels
 shared/               code every game uses
@@ -25,13 +26,12 @@ shared/               code every game uses
   results.js          results screen (arcade screen 5)
   leaderboard.js      total points per nickname (localStorage for now)
   hud.js, pause.js, upgrade-pick.js   in-game kit components
-  skins.js            art styles for the game scenes (colours and how shapes are drawn)
+  skins.js            game art style 굵은 선 (colours and how shapes are drawn)
   fx.js               particles, hit-stop, slow motion, cached layers
 vendor/phaser.min.js  local copy of Phaser 3.90.0
 vendor/fonts/         local copies of the three kit fonts
 vendor/trystero/      local copy of Trystero, Nostr version (direct connections between computers)
 CREDITS.md            every outside asset and its creator
-tools/styles/         team tool: the art styles side by side, with screenshots
 ```
 
 ### UI style
@@ -104,7 +104,7 @@ The first three games, chosen because they are quick to build. Local play only (
 - [ ] How many games should the arcade launch with?
 - [ ] Which relay server is the backup: Photon or Cloudflare?
 - [ ] Which service runs the cloud leaderboards?
-- [ ] Which art style for the games? Compare them on `tools/styles/` (A 카드 테이블, B 노을 풍경, C 종이 공작, D 굵은 선). Until then the gallery cards show screenshots in the selected style.
+- [x] Which art style for the games? 굵은 선, after JindoBlu's "2 Player Games" (2026-12-22).
 - [ ] Version 1 or 2 colours for the arcade screens? (The prototype uses version 1.)
 - [ ] Keep "처음부터" (restart) in the pause menu? It lets a visitor replay, against "one run per visitor".
 - [ ] Nickname filter: the public leaderboard needs a bad-word check.

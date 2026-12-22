@@ -63,7 +63,13 @@ The kit is a style reference, not a list of parts to copy. **Changed 2026-12-22 
 - **Key hints (top right):** keycap + action, each on a HUD-backing strip, right-aligned. They fade out after the first few seconds of a match.
 
 ### Game art
-The kit covers the menus and HUD. The art inside the games uses a separate flat, simple-coloured style. The team picks it from the options on the style page (`tools/styles/`); the reference is Playstack's Solitaire(ish). Not chosen yet.
+The kit covers the menus and HUD. **Chosen 2026-12-22 (user): 굵은 선.** The art inside the games follows JindoBlu's "2 Player Games":
+- thick dark outlines (`#1f2433`, 5 px) and flat, saturated colours;
+- a lighter shine band on the top of objects and a soft dark shadow below;
+- one bold background colour per game;
+- very simple shapes with no faces. Players are told apart by colour and shape (1P ● red, 2P ▲ blue).
+
+Colours and drawing helpers: `shared/skins.js`.
 
 ### Shared pieces
 - **Player tags:** a slab in the player's colour with shape and "1P"–"4P".

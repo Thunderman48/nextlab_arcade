@@ -1,75 +1,34 @@
-// Art styles for the game scenes (the menus and HUD keep UI kit F).
-// The team picks one on tools/styles/. Until then, ?skin=<id> chooses one and this computer remembers it.
-import { local } from './storage.js'
+// Art style for the game scenes (the menus and HUD keep UI kit F).
 
-const KEY = 'nextlab.skin'
-
-// Every game draws with these colour roles, so one game looks right in every style.
+// The art style (decided 2026-12-22): 굵은 선 — thick dark outlines, flat saturated colours,
+// a light shine on top of objects and a soft shadow below. Reference: JindoBlu's "2 Player Games".
+// Every game draws with these colour roles.
 export const SKINS = {
-  flat: {
-    name: '카드 테이블',
-    outline: 0, depth: 8, radius: 14, rim: 0,
-    shadow: { dx: 0, dy: 9, alpha: 0.2, color: '#000000' },
-    floaters: true,
-    c: {
-      bg: '#2aa37f', bgDeep: '#1e8565', bgLight: '#46ba93',
-      surface: '#f5efe1', surfaceDeep: '#ddd2b9', ink: '#23323c', white: '#ffffff',
-      p1: '#e53a4f', p2: '#2e6fdc', accent: '#ffcf3a', danger: '#e53a4f',
-      water: '#33a9cf', waterDeep: '#2389ad', waterLight: '#7fd0ea',
-      leaf: '#1e8565', leafDeep: '#176c52', rock: '#ece5d3', wood: '#d0955a', metal: '#f5efe1',
-      sky: ['#2aa37f', '#2aa37f'], hills: ['#34ac87', '#27996f', '#1e8565']
-    }
-  },
-  sunset: {
-    name: '노을 풍경',
-    outline: 0, depth: 6, radius: 10, rim: 0,
-    shadow: { dx: 0, dy: 8, alpha: 0.2, color: '#2a1d45' },
-    c: {
-      bg: '#9b5f97', bgDeep: '#6f4380', bgLight: '#bf78a5',
-      surface: '#fde7d6', surfaceDeep: '#e9b9b0', ink: '#33264f', white: '#fff6ee',
-      p1: '#ff4f63', p2: '#3c78ee', accent: '#ffd166', danger: '#ff4f63',
-      water: '#5d74cf', waterDeep: '#4558ad', waterLight: '#9eaef0',
-      leaf: '#4a3473', leafDeep: '#33264f', rock: '#f4c3c8', wood: '#e89a6a', metal: '#fde7d6',
-      sky: ['#f9d6a8', '#e98aa6'], hills: ['#d98ab0', '#b06a9e', '#7d4f8f', '#4a3473']
-    }
-  },
-  paper: {
-    name: '종이 공작',
-    outline: 0, depth: 0, radius: 16, rim: 5,
-    shadow: { dx: 3, dy: 7, alpha: 0.13, color: '#3a2a1a', soft: true },
-    c: {
-      bg: '#efe3c8', bgDeep: '#dccaa4', bgLight: '#f7efdc',
-      surface: '#ffffff', surfaceDeep: '#e9e0cf', ink: '#5a4636', white: '#ffffff',
-      p1: '#f0645a', p2: '#4a8ae0', accent: '#f7c548', danger: '#f0645a',
-      water: '#9ad4ea', waterDeep: '#74bcd8', waterLight: '#cdeef8',
-      leaf: '#9fd18b', leafDeep: '#7cb868', rock: '#d8cfc0', wood: '#e3b27e', metal: '#ffffff',
-      sky: ['#f7efdc', '#efe3c8'], hills: ['#e6d6b4', '#d9c69c', '#c9b385']
-    }
-  },
   toon: {
     name: '굵은 선',
-    outline: 5, depth: 0, radius: 8, rim: 0,
-    shadow: { dx: 7, dy: 7, alpha: 0.85, color: '#1d1d2c' },
+    outline: 5, depth: 0, radius: 10, rim: 0,
+    shadow: { dx: 0, dy: 7, alpha: 0.22, color: '#0b1020' },
     c: {
-      bg: '#7fd36a', bgDeep: '#5fb84d', bgLight: '#a2e38f',
-      surface: '#ffffff', surfaceDeep: '#d7dbe6', ink: '#1d1d2c', white: '#ffffff',
-      p1: '#ff3d3d', p2: '#2f74ff', accent: '#ffd21f', danger: '#ff3d3d',
-      water: '#3cb9ff', waterDeep: '#1f98e0', waterLight: '#9fe0ff',
-      leaf: '#3fae4f', leafDeep: '#2c8a3b', rock: '#c3c6d6', wood: '#ff9f45', metal: '#ffffff',
-      sky: ['#8fdcff', '#d2f2ff'], hills: ['#a2e38f', '#7fd36a', '#5fb84d']
+      bg: '#62c35a', bgDeep: '#4aa845', bgLight: '#86d47c',
+      surface: '#ffffff', surfaceDeep: '#d9dee9', ink: '#1f2433', white: '#ffffff',
+      p1: '#f0453f', p2: '#2e8cf0', p3: '#25b06a', p4: '#ffc21a',
+      accent: '#ffcc1f', danger: '#f0453f',
+      water: '#2fb3f2', waterDeep: '#1d93d6', waterLight: '#93dcff',
+      leaf: '#3fae4f', leafDeep: '#2c8a3b', rock: '#b9bfd0', wood: '#c9824a', metal: '#e8ecf4',
+      sky: ['#7fd3ff', '#c9efff'], hills: ['#a2e38f', '#7fd36a', '#5fb84d'],
+      // extra bold background colours (one per game, like the reference)
+      blue: '#1f78e8', cyan: '#20b4e8', yellow: '#ffbf1f', orange: '#ff8a2a', pink: '#ff6fa8',
+      purple: '#8a5cf0', slate: '#33475e', navy: '#22304a', brown: '#8a5a3c', red: '#f0453f', green: '#62c35a',
+      felt: '#37a85a', sand: '#f3d68a', cream: '#fff4dc', grey: '#8a93a8'
     }
   }
 }
 export const SKIN_IDS = Object.keys(SKINS)
 
-/** The style this page uses: ?skin= first (and remember it), then the remembered one, then 'flat'. */
+/** The game art style. There is one now; ?skin= is kept for future styles. */
 export function currentSkin() {
-  let id = new URLSearchParams(location.search).get('skin')
-  if (id && SKINS[id]) local.set(KEY, id)
-  else id = local.get(KEY, 'flat')
-  if (!SKINS[id]) id = 'flat'
+  const id = 'toon'
   const s = SKINS[id]
-  // colours as numbers for Phaser
   const n = {}
   for (const [k, v] of Object.entries(s.c)) n[k] = Array.isArray(v) ? v.map(hex) : hex(v)
   return { id, ...s, n }
@@ -108,6 +67,19 @@ export function painter(g, S) {
     if (S.outline && o.outline !== false) shape(0, 0, S.outline, d, ink, a)
     if (d) shape(0, d, 0, 0, o.edge ?? shade(color, -0.28), a)
     shape(0, 0, 0, 0, color, a)
+    if (o.shine) o.shine(shade(color, 0.28), a)
+  }
+
+  // shine for rectangles: a lighter band across the top
+  function shineRect(o, x, y, w, h, r0) {
+    if (!o.shine) return o
+    return { ...o, shine: (c, a) => {
+      const bh = Math.min(h * 0.38, 26), inset = Math.min(6, w * 0.08)
+      g.fillStyle(c, a)
+      const r = Math.max(0, Math.min(r0 - inset * 0.5, (w - inset * 2) / 2 - 0.5, bh / 2 - 0.5))
+      if (r > 0.5) g.fillRoundedRect(x + inset, y + inset * 0.7, w - inset * 2, bh, r)
+      else g.fillRect(x + inset, y + inset * 0.7, w - inset * 2, bh)
+    } }
   }
 
   return {
@@ -120,19 +92,19 @@ export function painter(g, S) {
         g.fillStyle(col, al)
         if (r > 0.5) g.fillRoundedRect(x - gr + ox, y - gr + oy, W, H, r)
         else g.fillRect(x - gr + ox, y - gr + oy, W, H)
-      }, color, o)
+      }, color, shineRect(o, x, y, w, h, r0))
     },
     circle(x, y, r, color, o = {}) {
       layers((ox, oy, gr, eh, col, al) => {
         g.fillStyle(col, al).fillCircle(x + ox, y + oy, r + gr)
         if (eh) g.fillCircle(x + ox, y + oy + eh, r + gr).fillRect(x + ox - r - gr, y + oy, (r + gr) * 2, eh)
-      }, color, o)
+      }, color, o.shine ? { ...o, shine: (c, a) => { g.fillStyle(c, a).fillEllipse(x - r * 0.18, y - r * 0.42, r * 1.1, r * 0.6) } } : o)
     },
     ellipse(x, y, w, h, color, o = {}) {
       layers((ox, oy, gr, eh, col, al) => {
         g.fillStyle(col, al).fillEllipse(x + ox, y + oy, w + gr * 2, h + gr * 2)
         if (eh) g.fillEllipse(x + ox, y + oy + eh, w + gr * 2, h + gr * 2).fillRect(x + ox - w / 2 - gr, y + oy, w + gr * 2, eh)
-      }, color, o)
+      }, color, o.shine ? { ...o, shine: (c, a) => { g.fillStyle(c, a).fillEllipse(x - w * 0.1, y - h * 0.22, w * 0.55, h * 0.3) } } : o)
     },
     poly(pts, color, o = {}) {
       layers((ox, oy, gr, eh, col, al) => {
@@ -146,7 +118,11 @@ export function painter(g, S) {
           g.fillPoints(p, true, true)
           if (!eh) break
         }
-      }, color, o)
+      }, color, o.shine ? { ...o, shine: (c, a) => {
+        const cx = pts.reduce((s, q) => s + q.x, 0) / pts.length, cy = pts.reduce((s, q) => s + q.y, 0) / pts.length
+        const top = Math.min(...pts.map(q => q.y))
+        g.fillStyle(c, a).fillPoints(pts.map(q => ({ x: cx + (q.x - cx) * 0.45, y: top + (cy - top) * 0.55 + (q.y - cy) * 0.35 })), true, true)
+      } } : o)
     },
     /** A thick rounded line, e.g. an oar or a gun barrel. */
     stick(x1, y1, x2, y2, width, color, o = {}) {

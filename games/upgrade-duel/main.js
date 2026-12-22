@@ -90,7 +90,7 @@ class DuelScene extends Phaser.Scene {
       x: this.arena.spawn[i][0] - P.w / 2, y: this.arena.spawn[i][1] - P.h - (this.intro ? 160 : 0), w: P.w, h: P.h,
       vx: 0, vy: 0, face: i === 0 ? 1 : -1, onGround: false, air: 0,
       coyote: 0, buffer: 0, cool: 0, shield: this.lv(p.slot, 'shield'), dead: false,
-      flash: 0, safe: this.intro ? P.spawnSafe : 0, sx: 1, sy: 1, walk: 0, kick: 0, blink: 2 + Math.random() * 3
+      flash: 0, safe: this.intro ? P.spawnSafe : 0, sx: 1, sy: 1, walk: 0, kick: 0
     }))
     this.drawArena()
     this.hud.setClock(clockText(R.roundSeconds))
@@ -101,10 +101,9 @@ class DuelScene extends Phaser.Scene {
     g.clear()
     drawBackdrop(g, S, 1280, 720, this.round)
     for (const s of this.solids) {
-      this.Parena.rect(s.x, s.y, s.w, s.h, s.h > 60 && s.w > 600 ? C.surfaceDeep : C.surface, { depth: S.depth ? 8 : 0, r: Math.min(S.radius, 8) })
+      const big = s.h > 60 || s.w < 40
+      this.Parena.rect(s.x, s.y, s.w, s.h, big ? C.slate : C.yellow, { r: big ? 4 : 10, shine: !big })
     }
-    // grass/trim on top of each platform
-    for (const s of this.solids) if (s.w > 40) g.fillStyle(shade(C.bgLight, 0.1)).fillRect(s.x + 4, s.y, s.w - 8, 5)
     for (const s of this.spikes) {
       g.fillStyle(C.danger)
       for (let x = s.x; x < s.x + s.w - 1; x += 16) g.fillTriangle(x, s.y + s.h, x + 8, s.y, x + 16, s.y + s.h)
@@ -160,8 +159,7 @@ class DuelScene extends Phaser.Scene {
     f.kick = approach(f.kick, 0, 14, dt)
     f.sx = approach(f.sx, 1, 12, dt)
     f.sy = approach(f.sy, 1, 12, dt)
-    if ((f.blink -= dt) < -0.12) f.blink = 2 + Math.random() * 3
-    const speed = P.speed * (1 + 0.22 * this.lv(p, 'legs'))
+        const speed = P.speed * (1 + 0.22 * this.lv(p, 'legs'))
     const dir = live ? (input.isDown(p, 'right') ? 1 : 0) - (input.isDown(p, 'left') ? 1 : 0) : 0
     if (dir) f.face = dir
     // accelerate toward the target speed; stop quickly on the ground, drift a little in the air
@@ -443,19 +441,11 @@ class DuelScene extends Phaser.Scene {
     // body: 1P circle, 2P triangle, squashed and stretched
     const bodyH = 48 * sy, bodyW = 48 * sx
     const by = footY - 6 - bodyH / 2
-    if (f.slot === 1) P.ellipse(cx, by, bodyW, bodyH, col, { depth: S.depth ? 5 : 0 })
-    else P.poly([{ x: cx, y: by - bodyH * 0.62 }, { x: cx + bodyW * 0.6, y: by + bodyH / 2 }, { x: cx - bodyW * 0.6, y: by + bodyH / 2 }], col, { depth: S.depth ? 5 : 0 })
+    if (f.slot === 1) P.ellipse(cx, by, bodyW, bodyH, col, { depth: 0, shine: true })
+    else P.poly([{ x: cx, y: by - bodyH * 0.62 }, { x: cx + bodyW * 0.6, y: by + bodyH / 2 }, { x: cx - bodyW * 0.6, y: by + bodyH / 2 }], col, { depth: 0, shine: true })
     // gun, pulled back by recoil
     const gx = cx + f.face * (14 - f.kick * 7), gy = by + 6
     P.stick(gx, gy, gx + f.face * 26, gy, 11, C.ink, { shadow: false, outline: false })
-    // eyes look where it faces, and blink now and then
-    const ey = by - (f.slot === 1 ? 4 : -2)
-    const eyeH = f.blink < 0 ? 1.5 : 7
-    for (const k of [-1, 1]) {
-      const ex = cx + f.face * 7 + k * 10
-      g.fillStyle(C.white).fillEllipse(ex, ey, 14, eyeH * 2)
-      if (f.blink >= 0) g.fillStyle(C.ink).fillCircle(ex + f.face * 3, ey, 3.8)
-    }
     if (f.shield > 0) g.lineStyle(4, C.waterLight, 0.8 + Math.sin(this.t * 6) * 0.2).strokeCircle(cx, by, 42)
     if (f.flash > 0) g.lineStyle(8, C.white, f.flash * 2).strokeCircle(cx, by, 50)
   }
