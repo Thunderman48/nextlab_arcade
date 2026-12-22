@@ -1,0 +1,15 @@
+{
+  "seconds": 360,
+  "city": { "x0": 30, "y0": 116, "x1": 1250, "y1": 708, "cols": 5, "rows": 3, "road": 66 },
+  "scooter": { "radius": 15, "speed": 300, "accel": 900, "drag": 2.4, "boost": 520, "boostTime": 0.35, "boostCool": 2.2, "crash": 230 },
+  "orders": { "max": 4, "every": 3.5, "wait": 25, "time": 32, "carry": 2, "steal": 260 },
+  "stars": { "fast": 0.5, "perSpill": 1 },
+  "requests": [
+    { "id": "hot", "name": "식기 전에!", "chance": 0.25, "time": 18, "bonus": 1 },
+    { "id": "balcony", "name": "3층 발코니", "chance": 0.2, "bonus": 1 },
+    { "id": "quiet", "name": "조용히…", "chance": 0.2, "bonus": 1 }
+  ],
+  "traffic": 7,
+  "soloTarget": 40,
+  "pointsPerStar": 40
+}
