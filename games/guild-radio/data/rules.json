@@ -1,0 +1,13 @@
+{
+  "tile": 40,
+  "room": [6, 5],
+  "floors": [ { "cols": 6, "rows": 4, "ghosts": 2, "traps": 6 }, { "cols": 7, "rows": 4, "ghosts": 3, "traps": 9 }, { "cols": 8, "rows": 5, "ghosts": 4, "traps": 12 } ],
+  "seconds": 150,
+  "hearts": 5,
+  "light": 115,
+  "flare": { "count": 3, "radius": 340, "time": 3 },
+  "speed": 190,
+  "ghostSpeed": 70,
+  "chests": 3,
+  "score": { "floor": 300, "chest": 50, "heart": 40, "second": 2 }
+}
