@@ -1,0 +1,10 @@
+{
+  "events": [
+    { "id": "slap", "name": "생선 따귀 복싱", "seconds": 45, "solo": [8, 5, 3] },
+    { "id": "curling", "name": "의자 컬링", "chairs": 3, "solo": [7, 5, 3] },
+    { "id": "shotput", "name": "배추 포환던지기", "throws": 2, "solo": [55, 40, 25] },
+    { "id": "joust", "name": "대걸레 창시합", "passes": 3, "solo": [240, 170, 110] },
+    { "id": "sack", "name": "자루 달리기", "meters": 60, "solo": [14, 18, 24] }
+  ],
+  "points": { "gold": 150, "silver": 80, "bronze": 40 }
+}
