@@ -13,7 +13,6 @@ games.json            which games the gallery shows, in order
 games/<slug>/         one folder per game, each runs on its own
   index.html
   main.js
-  card.svg            picture on the gallery card
   data/game.json      title, minutes, players, how-to-play text and keys
   data/rules.json     the game's numbers: items, upgrades, levels
 shared/               code every game uses
@@ -26,17 +25,20 @@ shared/               code every game uses
   results.js          results screen (arcade screen 5)
   leaderboard.js      total points per nickname (localStorage for now)
   hud.js, pause.js, upgrade-pick.js   in-game kit components
+  skins.js            art styles for the game scenes (colours and how shapes are drawn)
+  fx.js               particles, hit-stop, slow motion, cached layers
 vendor/phaser.min.js  local copy of Phaser 3.90.0
 vendor/fonts/         local copies of the three kit fonts
 vendor/trystero/      local copy of Trystero, Nostr version (direct connections between computers)
 CREDITS.md            every outside asset and its creator
+tools/styles/         team tool: the art styles side by side, with screenshots
 ```
 
 ### UI style
 - **Chosen (2026-12-13): F · 스포츠 중계 (sports broadcast).** Every game and the arcade page share this one UI style.
 - The design is kit F on the "2차: UI 키트" page of the team's design canvas: https://claude.ai/artifact/Jni7wFyP9jmPhvqfxoyAsW#page-kits
 - Exact colours, fonts, shapes and components: `ui-style.md`.
-- It covers the in-game HUD (slanted score bars, LIVE tag, timer, "다시보기" replay captions, key hints), player tags, buttons, notifications, the upgrade pick, the results screen and the pause menu.
+- It covers the in-game HUD (slanted score bars, timer, key hints), player tags, buttons, notifications, the upgrade pick, the results screen and the pause menu.
 
 ### Arcade screens (2026-12-17)
 1. **Start:** the title, a play button, and a leaderboard showing only its title and the players with their points.
@@ -50,7 +52,7 @@ Scores are recorded automatically; there is no separate score-entry screen. Desi
 Additions in the prototype (2026-12-22), to be approved by the team:
 - Getting ready asks player 2's nickname when they join (`.` key), and player 2 can leave with `/`.
 - The game gallery has a back button (Esc).
-- Screen text is Korean: "순위" instead of LEADERBOARD, "생방송" instead of LIVE.
+- Screen text is Korean: "순위" instead of LEADERBOARD.
 - The leaderboard always shows this run's players, with their real rank, even below the top 8; a player who scored 0 is listed too.
 - On the gallery card and the getting-ready screen, optional player icons are faded (a 1–2 player game shows one solid and one faded person).
 
@@ -102,6 +104,7 @@ The first three games, chosen because they are quick to build. Local play only (
 - [ ] How many games should the arcade launch with?
 - [ ] Which relay server is the backup: Photon or Cloudflare?
 - [ ] Which service runs the cloud leaderboards?
+- [ ] Which art style for the games? Compare them on `tools/styles/` (A 카드 테이블, B 노을 풍경, C 종이 공작, D 굵은 선). Until then the gallery cards show screenshots in the selected style.
 - [ ] Version 1 or 2 colours for the arcade screens? (The prototype uses version 1.)
 - [ ] Keep "처음부터" (restart) in the pause menu? It lets a visitor replay, against "one run per visitor".
 - [ ] Nickname filter: the public leaderboard needs a bad-word check.

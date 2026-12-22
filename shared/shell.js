@@ -36,7 +36,7 @@ export async function runGame({ metaUrl, startMatch }) {
 
   async function begin() {
     ended = false
-    hud = new Hud(ui, meta.title)
+    hud = new Hud(ui)
     match = startMatch({ view, players, hud, meta, onEnd: finish })
     match.pause()
     await countdown(hud)
@@ -97,6 +97,7 @@ export function phaserGame(view, scene, extra = {}) {
     callbacks: { preBoot: g => g.registry.set('ctl', ctl) },
     ...extra
   })
+  window.nextlabGame = game // for browser tests
   const physics = on => {
     for (const s of game.scene?.getScenes(true) || []) {
       const w = s.physics?.world

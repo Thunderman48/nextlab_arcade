@@ -4,10 +4,14 @@ import { runGame, phaserGame } from '../../shared/shell.js'
 import { input } from '../../shared/input.js'
 import { sfx, hiss, music } from '../../shared/sfx.js'
 import { clockText } from '../../shared/hud.js'
-import { COLOR, LIGHT, SHAPE, fill } from '../../shared/ui.js'
+import { currentSkin, painter, shade, mix, hex, Floaters, worldText } from '../../shared/skins.js'
+import { Fx, approach, bakedLayer } from '../../shared/fx.js'
 
 /* global Phaser */
 const R = await fetch('data/rules.json').then(r => r.json())
+const S = currentSkin()
+const T = R.tile
+const C = S.n
 const SONG = {
   bpm: 150,
   tracks: [
@@ -25,11 +29,15 @@ runGame({
       { slot: 2, items: [{ keys: ['←', '→'], label: '조준' }, { keys: ['.'], label: '분사' }] }
     ])
     const scene = new ChairScene(players, hud, onEnd)
-    const g = phaserGame(view, scene)
+    const g = phaserGame(view, scene, { backgroundColor: S.c.bg })
     music(SONG)
     return { ...g, destroy() { scene.cleanup(); g.destroy() } }
   }
 })
+
+const playerColor = slot => (slot === 1 ? C.p1 : C.p2)
+const SPRAY = mix(C.white, C.waterLight, 0.55)
+const FOAM = mix(C.white, C.waterLight, 0.35)
 
 class ChairScene extends Phaser.Scene {
   constructor(players, hud, onEnd) {
@@ -44,204 +52,282 @@ class ChairScene extends Phaser.Scene {
 
   create() {
     this.ctl = this.registry.get('ctl')
-    this.bg = this.add.graphics()
+    this.ground = bakedLayer(this)
+    this.groundG = this.ground.g
+    this.floatG = this.add.graphics()
+    this.roof = bakedLayer(this)
+    this.roofG = this.roof.g
+    this.warnG = this.add.graphics()
     this.foamG = this.add.graphics()
+    this.Pwarn = painter(this.warnG, S)
     this.g = this.add.graphics()
+    this.Pground = painter(this.groundG, S)
+    this.Proof = painter(this.roofG, S)
+    this.P = painter(this.g, S)
+    this.fx = new Fx(this, S)
+    this.floaters = new Floaters(S)
+    this.t = 0
     this.labels = {}
     for (const p of this.players) {
-      this.labels[p.slot] = this.add.text(0, 0, `${p.slot}P`, { fontFamily: 'Black Han Sans', fontSize: '18px', color: LIGHT[p.slot], stroke: '#0f1630', strokeThickness: 5 }).setOrigin(0.5)
+      this.labels[p.slot] = this.add.text(0, 0, `${p.slot}P`, worldText(S, S.c[`p${p.slot}`], 22)).setOrigin(0.5).setDepth(40)
     }
-    this.floaters = []
+    this.drawGround()
     this.startRound()
   }
 
   cleanup() { this.hiss.stop() }
 
+  // ---------- round setup ----------
   startRound() {
     this.round++
-    const arena = R.arenas[(this.round - 1) % R.arenas.length]
-    const [x, y, w, h] = arena.roof
-    this.roof = { x, y, w, h }
-    this.blocks = arena.blocks.map(([bx, by, bw, bh]) => ({ x: bx, y: by, w: bw, h: bh }))
+    const a = R.arenas[(this.round - 1) % R.arenas.length]
+    this.cols = a.cols
+    this.rows = a.rows
+    this.ox = 640 - (a.cols * T) / 2
+    this.oy = 405 - (a.rows * T) / 2
+    const holes = new Set(a.holes.map(([i, j]) => `${i},${j}`))
+    this.tiles = []
+    for (let j = 0; j < a.rows; j++) {
+      for (let i = 0; i < a.cols; i++) {
+        if (holes.has(`${i},${j}`)) continue
+        const d = Math.hypot(i - a.cols / 2, j - a.rows / 2)
+        this.tiles.push({ i, j, state: 'ok', warn: 0, pop: this.round === 1 ? 1 : -d * 0.05 })
+      }
+    }
+    this.tileAt = new Map(this.tiles.map(t => [`${t.i},${t.j}`, t]))
+    this.roofDirty = true
+    this.blocks = a.blocks.map(([i, j, w, h]) => ({ i, j, w, h, x: this.ox + i * T + 6, y: this.oy + j * T + 6, w2: w * T - 12, h2: h * T - 12, fall: 0 }))
+    this.falling = [] // tiles and blocks dropping off
     this.time0 = 0
-    this.elapsed = 0
+    this.collapseT = 0
     this.over = false
     this.foam = []
     this.spray = []
     this.pickup = null
     this.pickupTimer = R.pickups.every
-    const cy = y + h / 2
+    this.intro = this.round === 1 ? 0 : 1.1
+    this.labelT = 3.5
+    const cy = this.oy + (a.rows * T) / 2
     this.chairs = this.players.map(p => ({
-      slot: p.slot, name: p.name,
-      x: p.slot === 1 ? x + w * 0.22 : x + w * 0.78, y: cy,
-      vx: 0, vy: 0,
-      // aim = where the nozzle points; the chair flies the other way
-      aim: p.slot === 1 ? Math.PI : 0,
-      fuel: R.chair.fuel, empty: false,
-      mass: 1, power: {}, falling: 0, out: false,
-      lastHitBy: null, lastHitAt: -99
+      slot: p.slot,
+      x: p.slot === 1 ? this.ox + a.cols * T * 0.22 : this.ox + a.cols * T * 0.78, y: cy,
+      vx: 0, vy: 0, aim: p.slot === 1 ? Math.PI : 0, aimV: 0,
+      fuel: R.chair.fuel, empty: false, mass: 1, power: {},
+      fall: 0, out: false, lastHitBy: null, lastHitAt: -99,
+      blastT: 0, blasting: false, squash: 0, base: 0, cheer: 0, trail: []
     }))
-    this.drawRoof()
-    this.hud.setClock(clockText(R.roundSeconds), `라운드 ${this.round} · ${R.winScore}점 선취`)
-    if (this.round > 1) this.hud.popup(null, arena.name)
+    this.hud.setClock(clockText(R.roundSeconds))
   }
 
-  // ---------- drawing ----------
-  drawRoof() {
-    const g = this.bg
-    const { x, y, w, h } = this.roof
+  // ---------- ground and roof ----------
+  drawGround() {
+    const g = this.groundG
     g.clear()
-    // the schoolyard far below
-    g.fillStyle(0x1d3b2c).fillRect(0, 0, 1280, 720)
-    g.fillStyle(0x24503a)
-    for (let i = 0; i < 14; i++) g.fillCircle((i * 97) % 1280, (i * 263) % 720, 18 + (i % 3) * 6)
-    g.lineStyle(3, 0x3f7a58).strokeRect(60, 40, 1160, 640)
-    // the roof
-    g.fillStyle(0x000000, 0.35).fillRect(x + 14, y + 16, w, h)
-    g.fillStyle(0x6b7690).fillRect(x, y, w, h)
-    g.lineStyle(1, 0x5d6782)
-    for (let gx = x + 60; gx < x + w; gx += 60) g.lineBetween(gx, y, gx, y + h)
-    for (let gy = y + 60; gy < y + h; gy += 60) g.lineBetween(x, gy, x + w, gy)
-    // hazard edge
-    const s = 10
-    for (let i = 0; i < (w + h) * 2 / 24; i++) {
-      g.fillStyle(i % 2 ? 0x0f1630 : 0xffd400)
-      const d = i * 24
-      if (d < w) g.fillRect(x + d, y, Math.min(24, w - d), s), g.fillRect(x + d, y + h - s, Math.min(24, w - d), s)
-      if (d < h) g.fillRect(x, y + d, s, Math.min(24, h - d)), g.fillRect(x + w - s, y + d, s, Math.min(24, h - d))
+    g.fillStyle(C.bg).fillRect(0, 0, 1280, 720)
+    // mowed stripes of the schoolyard far below
+    g.fillStyle(C.bgLight, 0.25)
+    for (let x = -200; x < 1400; x += 160) g.fillPoints([{ x, y: 0 }, { x: x + 80, y: 0 }, { x: x + 280, y: 720 }, { x: x + 200, y: 720 }], true)
+    // trees
+    const rnd = mulberry(7)
+    for (let k = 0; k < 26; k++) {
+      const x = rnd() * 1280, y = rnd() * 720, r = 22 + rnd() * 22
+      this.Pground.circle(x, y, r, k % 3 ? C.leaf : C.leafDeep, { depth: S.depth ? 6 : 0 })
+      g.fillStyle(0xffffff, 0.12).fillCircle(x - r * 0.3, y - r * 0.3, r * 0.45)
     }
+    this.ground.commit()
+  }
+
+  tileOk(i, j) {
+    const t = this.tileAt.get(`${i},${j}`)
+    return !!t && t.state !== 'gone'
+  }
+
+  onRoof(x, y) {
+    return this.tileOk(Math.floor((x - this.ox) / T), Math.floor((y - this.oy) / T))
+  }
+
+  // The roof is cached: it is redrawn only while tiles pop in or when one falls.
+  // Shaking tiles about to fall are drawn every frame on the moving layer.
+  drawRoof(dt) {
+    const popping = this.tiles.some(t => t.pop < 1)
+    if (!popping && !this.roofDirty) return this.drawWarnTiles()
+    this.roofDirty = false
+    const g = this.roofG
+    const P = this.Proof
+    g.clear()
+    const shadowCol = mix(C.bg, hex(S.shadow.color), Math.min(0.5, S.shadow.alpha * 1.6))
+    const wall = shade(C.surfaceDeep, -0.18)
+    const WALL = 24
+    const vis = this.tiles.filter(t => t.state === 'ok' && t.pop > 0)
+    const box = t => {
+      const w = T * easeBack(Math.min(1, t.pop))
+      return { x: this.ox + t.i * T + (T - w) / 2, y: this.oy + t.j * T + (T - w) / 2, w, bottom: !this.tileOk(t.i, t.j + 1) }
+    }
+    // the roof is one slab: shadow on the ground, white rim or ink outline, side wall, top, faint seams
+    for (const t of vis) { const b = box(t); g.fillStyle(shadowCol).fillRect(b.x + 16, b.y + 24, b.w, b.w + (b.bottom ? WALL : 0)) }
+    const edge = S.rim || S.outline
+    if (edge) for (const t of vis) { const b = box(t); g.fillStyle(S.rim ? C.white : C.ink).fillRect(b.x - edge, b.y - edge, b.w + edge * 2, b.w + edge * 2 + (b.bottom ? WALL : 0)) }
+    for (const t of vis) { const b = box(t); if (b.bottom) g.fillStyle(wall).fillRect(b.x, b.y + b.w - 2, b.w, WALL + 2) }
+    for (const t of vis) { const b = box(t); g.fillStyle(C.surface).fillRect(b.x, b.y, b.w, b.w) }
+    g.lineStyle(2, shade(C.surface, -0.08))
+    for (const t of vis) {
+      if (t.pop < 1) continue
+      const x = this.ox + t.i * T, y = this.oy + t.j * T
+      if (this.tileOk(t.i - 1, t.j)) g.lineBetween(x, y + 3, x, y + T - 3)
+      if (this.tileOk(t.i, t.j - 1)) g.lineBetween(x + 3, y, x + T - 3, y)
+    }
+    for (const t of this.tiles) if (t.pop < 1) t.pop = Math.min(1, t.pop + dt * 2.6)
     // AC units
     for (const b of this.blocks) {
-      g.fillStyle(0x000000, 0.35).fillRect(b.x + 8, b.y + 10, b.w, b.h)
-      g.fillStyle(0xc9d1ea).fillRect(b.x, b.y, b.w, b.h)
-      g.lineStyle(3, 0x8f9bc0).strokeRect(b.x + 3, b.y + 3, b.w - 6, b.h - 6)
-      g.fillStyle(0x8f9bc0).fillCircle(b.x + b.w / 2, b.y + b.h / 2, Math.min(b.w, b.h) * 0.3)
+      if (b.fall) continue
+      P.rect(b.x, b.y - 10, b.w2, b.h2, C.metal, { depth: 12 })
+      const cx = b.x + b.w2 / 2, cy = b.y - 10 + b.h2 / 2, r = Math.min(b.w2, b.h2) * 0.32
+      g.fillStyle(shade(C.metal, -0.25)).fillCircle(cx, cy, r)
+      g.fillStyle(shade(C.metal, -0.45))
+      for (let k = 0; k < 3; k++) { g.beginPath(); g.slice(cx, cy, r * 0.85, k * 2.09, k * 2.09 + 1.1); g.fillPath() }
     }
+    this.roof.commit()
+    this.drawWarnTiles()
   }
 
-  drawChair(g, c) {
-    const s = c.falling ? Math.max(0.05, 1 - c.falling / 0.7) : 1
-    const r = R.chair.radius * s * (c.mass > 1 ? 1.12 : 1)
-    const col = Phaser.Display.Color.HexStringToColor(COLOR[c.slot]).color
-    // wheel base
-    g.lineStyle(5 * s, 0x0f1630)
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2 + 0.3
-      g.lineBetween(c.x, c.y, c.x + Math.cos(a) * r * 1.25, c.y + Math.sin(a) * r * 1.25)
-    }
-    // extinguisher nozzle
-    const nx = Math.cos(c.aim), ny = Math.sin(c.aim)
-    g.lineStyle(10 * s, 0xe8202a).lineBetween(c.x, c.y, c.x + nx * r * 1.7, c.y + ny * r * 1.7)
-    g.lineStyle(5 * s, 0x0f1630).lineBetween(c.x + nx * r * 1.5, c.y + ny * r * 1.5, c.x + nx * r * 1.9, c.y + ny * r * 1.9)
-    // seat: 1P circle, 2P triangle (players can be told apart without colour)
-    g.fillStyle(col).lineStyle(4 * s, 0xffffff)
-    if (c.slot === 1) {
-      g.fillCircle(c.x, c.y, r).strokeCircle(c.x, c.y, r)
-    } else {
-      const pts = [0, 1, 2].map(i => ({ x: c.x + Math.cos(-Math.PI / 2 + i * 2.094) * r * 1.25, y: c.y + Math.sin(-Math.PI / 2 + i * 2.094) * r * 1.25 }))
-      g.fillTriangle(pts[0].x, pts[0].y, pts[1].x, pts[1].y, pts[2].x, pts[2].y)
-      g.strokePoints(pts, true)
-    }
-    if (c.mass > 1) { // textbooks on the seat
-      g.fillStyle(0xffd400).fillRect(c.x - 12 * s, c.y - 6 * s, 24 * s, 6 * s)
-      g.fillStyle(0x7fb0ff).fillRect(c.x - 10 * s, c.y, 20 * s, 6 * s)
-    }
-    // fuel gauge
-    if (!c.falling) {
-      const f = c.power.freeFuel ? 1 : c.fuel / R.chair.fuel
-      g.lineStyle(5, 0x0f1630, 0.6).beginPath().arc(c.x, c.y, r + 14, Math.PI * 0.75, Math.PI * 2.25).strokePath()
-      g.lineStyle(5, c.empty ? 0xe8202a : 0xffffff).beginPath().arc(c.x, c.y, r + 14, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * f)).strokePath()
-    }
-  }
 
-  drawPickup(g, p) {
-    const bob = Math.sin(this.elapsed * 5) * 3
-    g.fillStyle(0x000000, 0.3).fillEllipse(p.x, p.y + 16, 34, 12)
-    g.fillStyle(0xffd400).fillCircle(p.x, p.y + bob, 22)
-    g.lineStyle(3, 0x0f1630).strokeCircle(p.x, p.y + bob, 22)
-    if (p.type.id === 'big') { g.fillStyle(0xe8202a).fillRect(p.x - 7, p.y - 13 + bob, 14, 26); g.fillStyle(0x0f1630).fillRect(p.x - 3, p.y - 18 + bob, 6, 6) }
-    if (p.type.id === 'blower') { g.fillStyle(0x0f1630).fillCircle(p.x, p.y + bob, 12); g.fillStyle(0xffd400); for (let i = 0; i < 3; i++) { g.beginPath(); g.slice(p.x, p.y + bob, 10, i * 2.1 + this.elapsed * 8, i * 2.1 + 1 + this.elapsed * 8); g.fillPath() } }
-    if (p.type.id === 'books') { g.fillStyle(0xd4361f).fillRect(p.x - 12, p.y + 2 + bob, 24, 7); g.fillStyle(0x1f66e0).fillRect(p.x - 10, p.y - 5 + bob, 20, 7); g.fillStyle(0x117a48).fillRect(p.x - 12, p.y - 12 + bob, 24, 7) }
-  }
-
-  floatText(x, y, text, color = '#ffd400') {
-    const t = this.add.text(x, y, text, { fontFamily: 'Black Han Sans', fontSize: '26px', color, stroke: '#0f1630', strokeThickness: 6 }).setOrigin(0.5)
-    this.floaters.push({ t, life: 1.2 })
+  drawWarnTiles() {
+    this.warnG.clear()
+    const P = this.Pwarn
+    for (const t of this.tiles) {
+      if (t.state !== 'warn') continue
+      const x = this.ox + t.i * T + 2 + (Math.random() - 0.5) * 5
+      const y = this.oy + t.j * T + 2 + (Math.random() - 0.5) * 5
+      P.rect(x, y, T - 4, T - 4, mix(C.surface, C.danger, 0.3 + 0.25 * Math.sin(this.t * 30)), { shadow: false, r: 4, depth: S.depth ? 6 : 0 })
+      // cracks
+      this.warnG.lineStyle(3, shade(C.surface, -0.35)).lineBetween(x + 8, y + 12, x + T / 2, y + T / 2).lineBetween(x + T / 2, y + T / 2, x + T - 14, y + T - 8).lineBetween(x + T / 2, y + T / 2, x + T - 10, y + 10)
+    }
   }
 
   // ---------- simulation ----------
   update(_, deltaMs) {
-    const dt = Math.min(0.033, deltaMs / 1000)
-    if (this.ctl.paused) { this.hiss.set(false); this.render(); input.flush(); return }
-    this.elapsed += dt
+    const real = Math.min(0.05, deltaMs / 1000)
+    if (this.ctl.paused) { this.hiss.set(false); this.render(0); input.flush(); return }
+    const dt = this.fx.time(real)
+    this.t += dt
+    if (this.labelT > 0) this.labelT -= dt
+    if (this.intro > 0) {
+      this.intro -= dt
+      if (this.intro <= 0) { this.hud.popup(null, '시작!'); sfx.go() }
+    }
+    const live = !this.over && this.intro <= 0
     if (this.over && !this.ended && this.nextRoundIn != null) {
       this.nextRoundIn -= dt
-      if (this.nextRoundIn <= 0) { this.nextRoundIn = null; this.startRound() }
+      if (this.nextRoundIn <= 0) { this.nextRoundIn = null; this.fx.clear(); this.startRound() }
     }
-    if (!this.over) {
+    if (live) {
       this.time0 += dt
       const left = R.roundSeconds - this.time0
-      this.hud.setClock(left > 0 ? clockText(left) : '0:00', left > 0 ? `라운드 ${this.round} · ${R.winScore}점 선취` : '옥상 붕괴 중!')
+      this.hud.setClock(clockText(left), left < 6)
       if (left <= 0) this.collapse(dt)
     }
     let anyBlast = false
-    for (const c of this.chairs) anyBlast = this.updateChair(c, dt) || anyBlast
+    for (const c of this.chairs) anyBlast = this.updateChair(c, dt, live) || anyBlast
     this.hiss.set(anyBlast)
     this.collideChairs()
     this.updateSpray(dt)
-    this.updateFoam(dt)
-    this.updatePickup(dt)
+    this.updatePickup(dt, live)
     this.checkFalls(dt)
-    this.render()
+    for (const f of this.falling) f.t += dt
+    this.falling = this.falling.filter(f => f.t < 0.8)
+    this.fx.update(dt)
+    this.render(dt)
     input.flush()
   }
 
   collapse(dt) {
-    const d = R.collapsePerSecond * dt
-    const r = this.roof
-    if (r.w < 220 || r.h < 160) return
-    r.x += d; r.y += d; r.w -= d * 2; r.h -= d * 2
-    this.blocks = this.blocks.filter(b => b.x > r.x && b.y > r.y && b.x + b.w < r.x + r.w && b.y + b.h < r.y + r.h)
-    this.drawRoof()
+    for (const t of this.tiles) {
+      if (t.state !== 'warn') continue
+      t.warn -= dt
+      if (t.warn <= 0) {
+        t.state = 'gone'
+        this.roofDirty = true
+        this.falling.push({ kind: 'tile', x: this.ox + t.i * T, y: this.oy + t.j * T, t: 0 })
+        for (const b of this.blocks) {
+          if (!b.fall && t.i >= b.i && t.i < b.i + b.w && t.j >= b.j && t.j < b.j + b.h) {
+            b.fall = 1
+            this.falling.push({ kind: 'block', x: b.x, y: b.y - 10, w: b.w2, h: b.h2, t: 0 })
+          }
+        }
+        sfx.card()
+      }
+    }
+    this.collapseT -= dt
+    if (this.collapseT > 0) return
+    this.collapseT = R.collapseEvery
+    const ok = this.tiles.filter(t => t.state === 'ok')
+    if (ok.length <= R.minTiles) return
+    const edge = ok.filter(t => !this.tileOk(t.i - 1, t.j) || !this.tileOk(t.i + 1, t.j) || !this.tileOk(t.i, t.j - 1) || !this.tileOk(t.i, t.j + 1))
+    const t = Phaser.Utils.Array.GetRandom(edge.length ? edge : ok)
+    t.state = 'warn'
+    t.warn = R.collapseWarn
+    this.roofDirty = true
   }
 
-  updateChair(c, dt) {
-    if (c.falling || c.out) {
-      if (c.falling) c.falling += dt
-      c.x += c.vx * dt * 0.3
-      c.y += c.vy * dt * 0.3
+  updateChair(c, dt, live) {
+    if (c.fall || c.out) {
+      if (c.fall) c.fall += dt
+      c.x += c.vx * dt * 0.35
+      c.y += c.vy * dt * 0.35
       return false
     }
-    for (const k of Object.keys(c.power)) if (c.power[k + 'T'] !== undefined) { c.power[k + 'T'] -= dt; if (c.power[k + 'T'] <= 0) { delete c.power[k]; delete c.power[k + 'T'] } }
+    for (const k of Object.keys(c.power)) {
+      if (k.endsWith('T')) continue
+      if (c.power[k + 'T'] !== undefined && (c.power[k + 'T'] -= dt) <= 0) { delete c.power[k]; delete c.power[k + 'T'] }
+    }
     const ch = R.chair
     const p = c.slot
-    if (!this.over) {
-      if (input.isDown(p, 'left')) c.aim -= ch.turnSpeed * dt
-      if (input.isDown(p, 'right')) c.aim += ch.turnSpeed * dt
+    const dir = live ? (input.isDown(p, 'right') ? 1 : 0) - (input.isDown(p, 'left') ? 1 : 0) : 0
+    // turning speeds up while held, so short taps make fine adjustments
+    c.aimV = approach(c.aimV, dir * ch.turnSpeed, dir ? ch.turnAccel * 0.6 : ch.turnAccel * 2, dt)
+    c.aim += c.aimV * dt
+    const held = live && input.isDown(p, 'action')
+    if (live && input.wasPressed(p, 'action') && c.empty) {
+      sfx.deny()
+      this.fx.burst(c.x + Math.cos(c.aim) * 44, c.y + Math.sin(c.aim) * 44, { n: 3, color: C.white, speed: [20, 60], size: [4, 7] })
     }
-    let blasting = false
-    if (!this.over && input.isDown(p, 'action') && !c.empty) {
-      blasting = true
-      const thrust = ch.thrust * (c.power.thrust || 1) / c.mass
-      c.vx -= Math.cos(c.aim) * thrust * dt
-      c.vy -= Math.sin(c.aim) * thrust * dt
+    const blasting = held && !c.empty
+    const force = (c.power.thrust || 1) / c.mass
+    if (blasting && !c.blasting) {
+      // the first burst kicks
+      c.vx -= Math.cos(c.aim) * ch.kick * force
+      c.vy -= Math.sin(c.aim) * ch.kick * force
+      if (!c.power.freeFuel) c.fuel -= ch.kickFuel
+      c.squash = 1
+      this.fx.burst(c.x + Math.cos(c.aim) * 46, c.y + Math.sin(c.aim) * 46, { n: 8, color: C.white, angle: c.aim, spread: 1.2, speed: [120, 320], size: [6, 12], drag: 5 })
+    }
+    c.blasting = blasting
+    if (blasting) {
+      c.blastT += dt
+      const ramp = Math.min(1, 0.55 + c.blastT * 3)
+      c.vx -= Math.cos(c.aim) * ch.thrust * force * ramp * dt
+      c.vy -= Math.sin(c.aim) * ch.thrust * force * ramp * dt
       if (!c.power.freeFuel) c.fuel -= ch.fuelUse * dt
-      if (c.fuel <= 0) { c.fuel = 0; c.empty = true }
+      if (c.fuel <= 0) { c.fuel = 0; c.empty = true; sfx.deny() }
       this.emitSpray(c, dt)
     } else {
+      c.blastT = 0
       c.fuel = Math.min(ch.fuel, c.fuel + ch.fuelRegen * dt)
       if (c.empty && c.fuel >= ch.fuelRestart) c.empty = false
     }
-    // friction: foam makes the floor slippery
     const onFoam = this.foam.some(f => (f.x - c.x) ** 2 + (f.y - c.y) ** 2 < (R.foam.radius + 6) ** 2)
-    const damp = onFoam ? ch.foamDamping : ch.damping
-    const k = Math.exp(-damp * dt)
+    const k = Math.exp(-(onFoam ? ch.foamDamping : ch.damping) * dt)
     c.vx *= k
     c.vy *= k
     const sp = Math.hypot(c.vx, c.vy)
     if (sp > ch.maxSpeed) { c.vx *= ch.maxSpeed / sp; c.vy *= ch.maxSpeed / sp }
     c.x += c.vx * dt
     c.y += c.vy * dt
+    c.base += (sp / 40) * dt
+    c.squash = approach(c.squash, 0, 9, dt)
+    if (c.cheer > 0) c.cheer -= dt
+    c.trail.unshift({ x: c.x, y: c.y })
+    if (c.trail.length > 7) c.trail.pop()
     this.collideBlocks(c)
     return blasting
   }
@@ -262,58 +348,60 @@ class ChairScene extends Phaser.Scene {
     for (const s of this.spray) {
       s.x += s.vx * dt
       s.y += s.vy * dt
+      s.vx *= Math.exp(-1.5 * dt)
+      s.vy *= Math.exp(-1.5 * dt)
       s.life -= dt
       for (const c of this.chairs) {
-        if (c.slot === s.from || c.falling || c.out) continue
-        if ((c.x - s.x) ** 2 + (c.y - s.y) ** 2 < (R.chair.radius + 6) ** 2) {
+        if (c.slot === s.from || c.fall || c.out) continue
+        if ((c.x - s.x) ** 2 + (c.y - s.y) ** 2 < (R.chair.radius + 8) ** 2) {
           c.vx += (s.vx / R.spray.speed) * s.push / c.mass
           c.vy += (s.vy / R.spray.speed) * s.push / c.mass
           c.lastHitBy = s.from
-          c.lastHitAt = this.elapsed
+          c.lastHitAt = this.t
+          c.squash = Math.max(c.squash, 0.4)
           s.life = 0
         }
       }
-      if (s.life <= 0 && this.onRoof(s.x, s.y, 0)) {
-        this.foam.push({ x: s.x, y: s.y, life: R.foam.life })
-      }
+      if (s.life <= 0 && this.onRoof(s.x, s.y)) this.foam.push({ x: s.x, y: s.y, life: R.foam.life })
     }
     this.spray = this.spray.filter(s => s.life > 0)
+    for (const f of this.foam) f.life -= dt
+    this.foam = this.foam.filter(f => f.life > 0 && this.onRoof(f.x, f.y))
     if (this.foam.length > R.foam.max) this.foam.splice(0, this.foam.length - R.foam.max)
   }
 
-  updateFoam(dt) {
-    for (const f of this.foam) f.life -= dt
-    this.foam = this.foam.filter(f => f.life > 0 && this.onRoof(f.x, f.y, 0))
-  }
-
-  updatePickup(dt) {
-    if (this.over) return
+  updatePickup(dt, live) {
+    if (!live) return
     if (!this.pickup) {
       this.pickupTimer -= dt
-      if (this.pickupTimer <= 0) {
-        this.pickupTimer = R.pickups.every
-        const type = Phaser.Utils.Array.GetRandom(R.pickups.types)
-        for (let tries = 0; tries < 20; tries++) {
-          const x = this.roof.x + 80 + Math.random() * (this.roof.w - 160)
-          const y = this.roof.y + 80 + Math.random() * (this.roof.h - 160)
-          if (this.blocks.some(b => x > b.x - 40 && x < b.x + b.w + 40 && y > b.y - 40 && y < b.y + b.h + 40)) continue
-          if (this.chairs.some(c => Math.hypot(c.x - x, c.y - y) < 90)) continue
-          this.pickup = { x, y, type }
-          break
-        }
+      if (this.pickupTimer > 0) return
+      this.pickupTimer = R.pickups.every
+      const type = Phaser.Utils.Array.GetRandom(R.pickups.types)
+      for (let tries = 0; tries < 30; tries++) {
+        const t = Phaser.Utils.Array.GetRandom(this.tiles.filter(t => t.state === 'ok'))
+        if (!t) return
+        const x = this.ox + t.i * T + T / 2, y = this.oy + t.j * T + T / 2
+        if (this.blocks.some(b => !b.fall && x > b.x - 30 && x < b.x + b.w2 + 30 && y > b.y - 30 && y < b.y + b.h2 + 30)) continue
+        if (this.chairs.some(c => Math.hypot(c.x - x, c.y - y) < 110)) continue
+        this.pickup = { x, y, type, age: 0 }
+        sfx.card()
+        break
       }
       return
     }
     const p = this.pickup
-    if (!this.onRoof(p.x, p.y, 0)) { this.pickup = null; return }
+    p.age += dt
+    if (!this.onRoof(p.x, p.y)) { this.pickup = null; return }
     for (const c of this.chairs) {
-      if (c.falling || c.out || Math.hypot(c.x - p.x, c.y - p.y) > R.chair.radius + 24) continue
+      if (c.fall || c.out || Math.hypot(c.x - p.x, c.y - p.y) > R.chair.radius + 26) continue
       const t = p.type
       if (t.thrust) { c.power.thrust = t.thrust; c.power.thrustT = t.seconds }
       if (t.freeFuel) { c.power.freeFuel = true; c.power.freeFuelT = t.seconds; c.fuel = R.chair.fuel; c.empty = false }
       if (t.push) { c.power.push = t.push; c.power.pushT = t.seconds }
       if (t.mass) c.mass = t.mass
-      this.floatText(c.x, c.y - 50, t.name, LIGHT[c.slot])
+      this.fx.text(c.x, c.y - 56, t.name, S.c.accent, 26)
+      this.fx.ring(p.x, p.y, { color: C.accent, r0: 20, r1: 80 })
+      this.fx.burst(p.x, p.y, { n: 14, color: [C.accent, C.white], shape: 'square', speed: [100, 300] })
       sfx.coin()
       this.pickup = null
       break
@@ -323,8 +411,9 @@ class ChairScene extends Phaser.Scene {
   collideBlocks(c) {
     const r = R.chair.radius
     for (const b of this.blocks) {
-      const nx = Phaser.Math.Clamp(c.x, b.x, b.x + b.w)
-      const ny = Phaser.Math.Clamp(c.y, b.y, b.y + b.h)
+      if (b.fall) continue
+      const nx = Phaser.Math.Clamp(c.x, b.x, b.x + b.w2)
+      const ny = Phaser.Math.Clamp(c.y, b.y, b.y + b.h2)
       const dx = c.x - nx, dy = c.y - ny
       const d2 = dx * dx + dy * dy
       if (d2 >= r * r) continue
@@ -336,14 +425,19 @@ class ChairScene extends Phaser.Scene {
       if (vn < 0) {
         c.vx -= 1.6 * vn * ux
         c.vy -= 1.6 * vn * uy
-        if (vn < -150) sfx.bump()
+        if (vn < -150) {
+          sfx.bump()
+          c.squash = 1
+          this.fx.burst(nx, ny, { n: 6, color: C.white, speed: [60, 200], size: [3, 6] })
+          this.fx.shake(80, 0.003)
+        }
       }
     }
   }
 
   collideChairs() {
     const [a, b] = this.chairs
-    if (!a || !b || a.falling || b.falling || a.out || b.out) return
+    if (!a || !b || a.fall || b.fall || a.out || b.out) return
     const r = R.chair.radius * 2
     const dx = b.x - a.x, dy = b.y - a.y
     const d = Math.hypot(dx, dy)
@@ -359,56 +453,61 @@ class ChairScene extends Phaser.Scene {
     const j = (-(1 + e) * rel) / (1 / a.mass + 1 / b.mass)
     a.vx -= (j / a.mass) * ux; a.vy -= (j / a.mass) * uy
     b.vx += (j / b.mass) * ux; b.vy += (j / b.mass) * uy
-    // remember who shoved whom, for the replay caption
+    // remember who shoved whom: a fall soon after counts as the hitter's point
     const aSpeed = Math.hypot(a.vx, a.vy), bSpeed = Math.hypot(b.vx, b.vy)
-    const hitter = Math.abs(rel) > 60 ? (aSpeed < bSpeed ? a : b) : null
-    if (hitter) {
-      const victim = hitter === a ? b : a
-      victim.lastHitBy = hitter.slot
-      victim.lastHitAt = this.elapsed
+    const hitter = aSpeed < bSpeed ? a : b
+    const victim = hitter === a ? b : a
+    victim.lastHitBy = hitter.slot
+    victim.lastHitAt = this.t
+    const impact = -rel
+    if (impact > 100) {
+      const mx = a.x + ux * R.chair.radius, my = a.y + uy * R.chair.radius
+      a.squash = b.squash = 1
+      sfx.bump()
+      this.fx.ring(mx, my, { color: C.white, r0: 10, r1: 40 + impact / 8, width: 8 })
+      this.fx.burst(mx, my, { n: Math.min(22, 6 + impact / 40), color: [C.p1, C.p2, C.accent], shape: 'square', speed: [120, 200 + impact * 0.6], size: [4, 8] })
+      this.fx.hitstop(Math.min(0.1, impact / 5000))
+      this.fx.shake(140, Math.min(0.014, impact / 50000))
     }
-    if (-rel > 120) { sfx.bump(); this.cameras.main.shake(90, 0.004) }
-  }
-
-  onRoof(x, y, margin) {
-    const r = this.roof
-    return x > r.x - margin && x < r.x + r.w + margin && y > r.y - margin && y < r.y + r.h + margin
   }
 
   checkFalls(dt) {
     for (const c of this.chairs) {
-      if (!c.falling && !c.out && !this.onRoof(c.x, c.y, 0)) {
-        c.falling = dt
+      if (!c.fall && !c.out && !this.onRoof(c.x, c.y)) {
+        c.fall = dt
         sfx.fall()
       }
-      if (c.falling > 0.7 && !c.out) c.out = true
+      if (c.fall > 0.75 && !c.out) {
+        c.out = true
+        this.fx.burst(c.x, c.y, { n: 16, color: [C.bgLight, C.white], speed: [60, 240], size: [6, 12], drag: 4 })
+        this.fx.ring(c.x, c.y, { color: C.white, r0: 10, r1: 70 })
+        this.fx.shake(160, 0.006)
+      }
     }
     if (this.over) return
-    const fallen = this.chairs.filter(c => c.falling)
+    const fallen = this.chairs.filter(c => c.fall)
     if (!fallen.length) return
     // wait a moment: the other chair may follow it off the edge
-    if (!this.fallAt) this.fallAt = this.elapsed
-    if (this.elapsed - this.fallAt < 0.5) return
+    if (!this.fallAt) this.fallAt = this.t
+    if (this.t - this.fallAt < 0.5) return
     this.fallAt = null
     this.over = true
     this.hiss.set(false)
-    const name = slot => `${SHAPE[slot]} ${this.players.find(p => p.slot === slot).name}`
     if (fallen.length === 2) {
       this.hud.popup(null, '무승부')
-      this.hud.caption(Phaser.Utils.Array.GetRandom(R.captions.both))
       sfx.lose()
     } else {
-      const loser = fallen[0]
-      const winner = this.chairs.find(c => c !== loser)
+      const winner = this.chairs.find(c => c !== fallen[0])
       this.score[winner.slot]++
       this.hud.setScore(winner.slot, this.score[winner.slot])
-      const pushed = loser.lastHitBy === winner.slot && this.elapsed - loser.lastHitAt < 3
-      const tpl = Phaser.Utils.Array.GetRandom(pushed ? R.captions.push : R.captions.self)
-      this.hud.popup('+1', '장외!')
-      this.hud.caption(fill(tpl, { w: name(winner.slot), l: name(loser.slot) }))
+      this.hud.popup('+1', null)
+      winner.cheer = 1.2
+      this.fx.text(winner.x, winner.y - 60, '+1', S.c[`p${winner.slot}`], 44)
+      this.fx.burst(winner.x, winner.y, { n: 18, color: [playerColor(winner.slot), C.accent, C.white], shape: 'tri', speed: [150, 380], size: [5, 10] })
       sfx.point()
       if (this.score[winner.slot] >= R.winScore) {
         this.ended = true
+        this.fx.slowmo(0.35, 1.2)
         this.onEnd({
           mode: 'versus',
           players: this.players.map(p => ({ ...p, score: this.score[p.slot], points: this.score[p.slot] * R.pointsPerScore }))
@@ -416,34 +515,133 @@ class ChairScene extends Phaser.Scene {
         return
       }
     }
-    this.nextRoundIn = 2.2
+    this.nextRoundIn = 2
   }
 
-  render() {
-    const g = this.g
-    g.clear()
+  // ---------- drawing ----------
+  render(dt) {
+    this.floatG.clear()
+    this.floaters.draw(this.floatG, dt, C.bgLight)
+    this.drawRoof(dt)
     const fg = this.foamG
     fg.clear()
-    for (const f of this.foam) {
-      fg.fillStyle(0xeaf6ff, Math.min(0.55, f.life / R.foam.life))
-      fg.fillCircle(f.x, f.y, R.foam.radius)
-    }
-    if (this.pickup) this.drawPickup(g, this.pickup)
+    for (const f of this.foam) fg.fillStyle(FOAM, Math.min(0.6, f.life / R.foam.life)).fillCircle(f.x, f.y, R.foam.radius)
+    const g = this.g
+    g.clear()
+    for (const f of this.falling) this.drawFalling(f)
+    if (this.pickup) this.drawPickup(this.pickup)
+    // chairs already falling are drawn first (under the roof's edge they fell from)
+    for (const c of [...this.chairs].sort((a, b) => b.fall - a.fall)) this.drawChair(c)
     for (const s of this.spray) {
-      g.fillStyle(0xffffff, 0.9).fillCircle(s.x, s.y, 5 + (R.spray.life - s.life) * 14)
+      const k = 1 - s.life / R.spray.life
+      g.fillStyle(SPRAY, 0.95 * (1 - k * 0.5)).fillCircle(s.x, s.y, 5 + k * 16)
     }
-    for (const c of [...this.chairs].sort((a, b) => b.falling - a.falling)) this.drawChair(g, c)
+    this.fx.draw(g)
     for (const c of this.chairs) {
-      const l = this.labels[c.slot]
-      l.setPosition(c.x, c.y - R.chair.radius - 30).setVisible(!c.falling)
+      this.labels[c.slot].setPosition(c.x, c.y - 58).setVisible(this.labelT > 0 && !c.fall).setAlpha(Math.min(1, this.labelT))
     }
-    const dt = this.game.loop.delta / 1000
-    for (const f of this.floaters) {
-      f.life -= dt
-      f.t.y -= 30 * dt
-      f.t.setAlpha(Math.min(1, f.life * 2))
-      if (f.life <= 0) f.t.destroy()
+  }
+
+  drawFalling(f) {
+    const k = f.t / 0.8
+    const s = 1 - k * 0.7
+    const col = mix(f.kind === 'tile' ? C.surface : C.metal, C.bgDeep, k)
+    const w = (f.kind === 'tile' ? T - 6 : f.w) * s, h = (f.kind === 'tile' ? T - 6 : f.h) * s
+    const cx = f.x + (f.kind === 'tile' ? T / 2 : f.w / 2), cy = f.y + (f.kind === 'tile' ? T / 2 : f.h / 2) + k * 30
+    this.P.rect(cx - w / 2, cy - h / 2, w, h, col, { shadow: false, alpha: 1 - k * 0.5, depth: S.depth ? 4 : 0 })
+  }
+
+  drawPickup(p) {
+    const P = this.P, g = this.g
+    const pop = easeBack(Math.min(1, p.age * 3))
+    const bob = Math.sin(this.t * 5) * 4
+    const x = p.x, y = p.y - 8 + bob
+    P.circle(x, y, 24 * pop, C.accent, { depth: S.depth ? 5 : 0 })
+    if (pop < 0.6) return
+    const id = p.type.id
+    if (id === 'big') {
+      P.rect(x - 7, y - 14, 14, 26, C.danger, { shadow: false, depth: 0, r: 5, outline: false, rim: false })
+      g.fillStyle(C.ink).fillRect(x - 3, y - 19, 6, 6)
+    } else if (id === 'blower') {
+      g.fillStyle(C.ink).fillCircle(x, y, 13)
+      g.fillStyle(C.accent)
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.slice(x, y, 11, i * 2.1 + this.t * 9, i * 2.1 + 1 + this.t * 9); g.fillPath() }
+    } else if (id === 'books') {
+      for (const [dy, col, w] of [[5, C.p1, 26], [-2, C.p2, 22], [-9, C.leaf, 26]]) P.rect(x - w / 2, y + dy - 3, w, 7, col, { shadow: false, depth: 0, r: 2, outline: false, rim: false })
     }
-    this.floaters = this.floaters.filter(f => f.life > 0)
+  }
+
+  drawChair(c) {
+    const P = this.P, g = this.g
+    const k = c.fall ? Math.min(1, c.fall / 0.75) : 0
+    if (c.out) return
+    const pop = this.intro > 0 ? easeBack(Math.min(1, 1.1 - this.intro)) : 1
+    const cheer = c.cheer > 0 ? Math.abs(Math.sin(c.cheer * 12)) * 0.15 : 0
+    const s = (1 - k * 0.65) * (1 + c.squash * 0.14 + cheer) * Math.max(0.01, pop)
+    const r = R.chair.radius * s * (c.mass > 1 ? 1.12 : 1)
+    const col = mix(playerColor(c.slot), C.bgDeep, k * 0.6)
+    const x = c.x, y = c.y
+    const spin = c.base + k * 8
+    // speed trail
+    const sp = Math.hypot(c.vx, c.vy)
+    if (sp > 320 && !k) {
+      c.trail.forEach((p, i) => { if (i) g.fillStyle(col, 0.18 * (1 - i / c.trail.length)).fillCircle(p.x, p.y, r * (1 - i / 10)) })
+    }
+    // shadow, then the five-star base with wheels
+    if (!k) g.fillStyle(hex(S.shadow.color), S.shadow.alpha).fillCircle(x + S.shadow.dx, y + S.shadow.dy + 4, r * 1.35)
+    const legCol = shade(C.ink, 0.25)
+    for (let i = 0; i < 5; i++) {
+      const a = spin + (i / 5) * Math.PI * 2
+      const ex = x + Math.cos(a) * r * 1.3, ey = y + Math.sin(a) * r * 1.3
+      P.stick(x, y, ex, ey, 6 * s, legCol, { shadow: false })
+      g.fillStyle(C.ink).fillCircle(ex, ey, 5 * s)
+    }
+    // seat, backrest on the nozzle side, and the player's shape facing where the chair flies
+    P.circle(x, y, r, col, { depth: S.depth ? 6 * s : 0, shadow: false })
+    const back = []
+    for (let i = 0; i <= 8; i++) back.push({ x: x + Math.cos(c.aim - 1 + i * 0.25) * r * 1.08, y: y + Math.sin(c.aim - 1 + i * 0.25) * r * 1.08 })
+    for (let i = 8; i >= 0; i--) back.push({ x: x + Math.cos(c.aim - 1 + i * 0.25) * r * 0.7, y: y + Math.sin(c.aim - 1 + i * 0.25) * r * 0.7 })
+    P.poly(back, shade(col, -0.2), { shadow: false, depth: 0 })
+    const fwd = c.aim + Math.PI
+    if (c.slot === 1) g.fillStyle(C.white).fillCircle(x + Math.cos(fwd) * r * 0.12, y + Math.sin(fwd) * r * 0.12, r * 0.36)
+    else {
+      const pts = [0, 1, 2].map(i => ({ x: x + Math.cos(fwd + i * 2.094) * r * 0.46, y: y + Math.sin(fwd + i * 2.094) * r * 0.46 }))
+      g.fillStyle(C.white).fillTriangle(pts[0].x, pts[0].y, pts[1].x, pts[1].y, pts[2].x, pts[2].y)
+    }
+    if (c.mass > 1) {
+      P.rect(x - 11 * s, y - 4 * s, 22 * s, 6 * s, C.accent, { shadow: false, depth: 0, r: 2, outline: false, rim: false })
+      P.rect(x - 9 * s, y + 2 * s, 18 * s, 6 * s, C.p2 === col ? C.leaf : C.p2, { shadow: false, depth: 0, r: 2, outline: false, rim: false })
+    }
+    // the extinguisher
+    const jit = c.blasting ? (Math.random() - 0.5) * 3 : 0
+    const nx = Math.cos(c.aim), ny = Math.sin(c.aim)
+    P.stick(x + nx * r * 0.45 + jit, y + ny * r * 0.45 + jit, x + nx * r * 1.5 + jit, y + ny * r * 1.5 + jit, 13 * s, C.danger, { shadow: false })
+    P.stick(x + nx * r * 1.5 + jit, y + ny * r * 1.5 + jit, x + nx * r * 1.95 + jit, y + ny * r * 1.95 + jit, 6 * s, C.ink, { shadow: false, outline: false })
+    if (k) return
+    // fuel gauge
+    const f = c.power.freeFuel ? 1 : c.fuel / R.chair.fuel
+    if (f < 0.999 || c.blasting) {
+      g.lineStyle(7, C.ink, 0.2).beginPath().arc(x, y, r + 16, Math.PI * 0.75, Math.PI * 2.25).strokePath()
+      const blink = c.empty && Math.sin(this.t * 20) > 0
+      g.lineStyle(7, c.empty ? (blink ? C.danger : C.ink) : playerColor(c.slot)).beginPath().arc(x, y, r + 16, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * Math.max(0.02, f))).strokePath()
+    }
+    if (c.power.thrust || c.power.push || c.power.freeFuel) {
+      g.lineStyle(4, C.accent)
+      for (let i = 0; i < 6; i++) { const a = this.t * 3 + i * 1.047; g.beginPath().arc(x, y, r + 26, a, a + 0.5).strokePath() }
+    }
+  }
+}
+
+function easeBack(t) {
+  const c = 1.7
+  return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2)
+}
+
+function mulberry(seed) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }

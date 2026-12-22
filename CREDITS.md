@@ -21,4 +21,4 @@ From [Google Fonts](https://github.com/google/fonts), cut down to the Korean syl
 | Gothic A1 (Medium, Bold) | HanYang I&C | SIL OFL 1.1 | `vendor/fonts/GothicA1-*.woff2` |
 
 ## Art and sound
-None from outside. Game art is drawn in code or as hand-written SVG (`games/*/card.svg`); sound effects and music are synthesized in `shared/sfx.js`.
+None from outside. Game art is drawn in code (`shared/skins.js` and each game's `main.js`); gallery pictures are screenshots of the games; sound effects and music are synthesized in `shared/sfx.js`.

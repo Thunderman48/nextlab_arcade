@@ -82,16 +82,19 @@ button { font: inherit; color: inherit; }
 .shake { animation: shake .3s; }
 
 /* in-game HUD */
-.hud-tl { position: absolute; left: 24px; top: 22px; display: flex; align-items: stretch; }
-.live { background: var(--live); color: #fff; padding: 8px 22px; font-family: 'Gothic A1'; font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 6px; }
-.gname { background: var(--hud); padding: 8px 24px; font-size: 20px; margin-left: 8px; display: flex; align-items: center; }
 .scoreboard { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: stretch; height: 70px; }
 .scoreboard .side { display: flex; align-items: center; gap: 14px; padding: 0 30px; }
 .scoreboard .side .nm { font-family: 'Black Han Sans'; font-size: 22px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scoreboard .side .sc { font-size: 46px; }
 .scoreboard .clock { margin: 0 -6px; background: var(--bg); padding: 4px 34px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; z-index: 1; min-width: 170px; }
 .scoreboard .clock .t { color: var(--yellow); font-size: 40px; line-height: .95; }
-.scoreboard .clock .sub { color: var(--text2); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.scoreboard .clock.warn .t { color: var(--live); animation: tick .5s ease-in-out infinite alternate; }
+@keyframes tick { to { transform: scale(1.12); } }
+.scoreboard .sc { display: inline-block; }
+.scoreboard .sc.bump { animation: bump .45s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes bump { from { transform: scale(1.7); } to { transform: scale(1); } }
+.keyhints { transition: opacity .8s; }
+.keyhints.gone { opacity: 0; }
 .keyhints { position: absolute; right: 24px; top: 22px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .keyhints .kh { background: var(--hud); padding: 6px 14px 6px 8px; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
 .keyhints .kh .kc { min-width: 30px; height: 30px; font-size: 18px; }
@@ -104,17 +107,17 @@ button { font: inherit; color: inherit; }
 .popup .word { margin-top: 4px; background: var(--yellow); color: var(--bg); padding: 6px 30px; font-size: 32px; }
 @keyframes pop { 0% { transform: translate(-50%, -50%) rotate(-6deg) scale(.3); opacity: 0; } 15% { transform: translate(-50%, -50%) rotate(-6deg) scale(1.12); opacity: 1; } 25% { transform: translate(-50%, -50%) rotate(-6deg) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
 .popup.show { animation: pop 1.6s forwards; }
-.caption { position: absolute; left: 24px; bottom: 26px; display: flex; align-items: stretch; height: 54px; }
-.caption .tag { background: var(--yellow); color: var(--bg); padding: 0 26px; display: flex; align-items: center; font-size: 24px; }
-.caption .txt { background: var(--hud); padding: 0 34px; display: flex; align-items: center; font-weight: 700; font-size: 22px; }
-@keyframes capIn { from { transform: translateX(-120%); } to { transform: none; } }
-.caption.show { animation: capIn .25s ease-out; }
 
 /* hearts under the scoreboard */
 .hearts { position: absolute; top: 94px; left: 50%; transform: translateX(-50%); background: var(--hud); padding: 6px 28px; display: flex; gap: 6px; }
 .hearts span { display: inline-flex; }
 .hearts .on svg { fill: #e8202a; }
 .hearts .off svg { fill: none; stroke: var(--muted); stroke-width: 2; }
+
+/* course progress (left edge) */
+.prog { position: absolute; left: 28px; top: 140px; bottom: 60px; width: 16px; background: var(--hud); border: 3px solid var(--hud); }
+.prog .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--yellow); transition: height .2s linear; }
+.prog .goal { position: absolute; left: -9px; right: -9px; top: -12px; height: 12px; background: #fff; }
 
 /* pause */
 .pause { width: 420px; background: var(--panel); padding: 34px 40px 40px; display: flex; flex-direction: column; gap: 14px; }

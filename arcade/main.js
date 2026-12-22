@@ -1,6 +1,10 @@
 // Arcade page: 1 start → 2 nickname → 3 game gallery → (game page: 4 ready, play, 5 results).
 import { fitStage, fontsReady } from '../shared/stage.js'
 import { h, button, keycap, people, minutesEl } from '../shared/ui.js'
+import { currentSkin } from '../shared/skins.js'
+
+// Until the art style is chosen, the cards show a screenshot in the selected style (tools/styles/).
+const skin = currentSkin().id
 import { input, menuKey } from '../shared/input.js'
 import { sfx } from '../shared/sfx.js'
 import { boardElement } from '../shared/leaderboard.js'
@@ -75,7 +79,7 @@ function galleryScreen() {
       h('div', { class: 'grid' }, list.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE).map((g, j) => {
         const i = page * PER_PAGE + j
         return h('button', { class: `card${i === selected ? ' sel' : ''}`, onclick: () => open(g), onpointerenter: () => { if (selected !== i) { selected = i; render() } } },
-          h('img', { class: 'pic', src: `games/${g.slug}/card.svg`, alt: '' }),
+          h('img', { class: 'pic', src: `tools/styles/img/${g.slug}-${skin}.jpg`, alt: '' }),
           h('span', { class: 'name bh' }, g.title),
           h('span', { class: 'meta' }, minutesEl(g.minutes), people(g.players[1], { min: g.players[0] })))
       })),

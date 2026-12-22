@@ -1,12 +1,9 @@
-// In-game broadcast HUD (docs/ui-style.md "In-game HUD").
+// In-game HUD (docs/ui-style.md "In-game HUD"): only what the player uses.
 import { h, keycap, SHAPE } from './ui.js'
 
 export class Hud {
-  constructor(parent, title) {
+  constructor(parent) {
     this.el = h('div', { class: 'layer hud' })
-    this.el.append(h('div', { class: 'hud-tl' },
-      h('span', { class: 'slab live' }, '● 생방송'),
-      h('span', { class: 'slab gname bh' }, title)))
     parent.append(this.el)
     this.scores = {}
   }
@@ -20,7 +17,7 @@ export class Hud {
       const parts = [h('span', { class: 'nm' }, `${SHAPE[p.slot]} ${p.name}`), sc]
       return h('div', { class: `slab side p${p.slot}bg` }, ...(right ? parts.reverse() : parts))
     }
-    this.clock = h('div', { class: 'slab clock' }, h('span', { class: 't num' }, ''), h('span', { class: 'sub' }, ''))
+    this.clock = h('div', { class: 'slab clock' }, h('span', { class: 't num' }, ''))
     this.el.append(h('div', { class: 'scoreboard' }, side(a, false), this.clock, side(b, true)))
   }
 
@@ -30,20 +27,25 @@ export class Hud {
       ...players.map(p => h('span', { class: 'nm', style: { color: p.slot === 1 ? 'var(--p1-light)' : 'var(--p2-light)' } }, `${SHAPE[p.slot]} ${p.name}`)))
     const sc = h('span', { class: 'sc num' }, '0')
     this.scores.team = sc
-    this.clock = h('div', { class: 'slab clock' }, h('span', { class: 't num' }, ''), h('span', { class: 'sub' }, ''))
+    this.clock = h('div', { class: 'slab clock' }, h('span', { class: 't num' }, ''))
     this.el.append(h('div', { class: 'scoreboard' }, names, this.clock,
       h('div', { class: 'slab side', style: { background: 'var(--yellow)', color: 'var(--bg)' } }, sc)))
   }
 
   setScore(key, value) {
     const el = this.scores[key]
-    if (el) el.textContent = typeof value === 'number' ? value.toLocaleString('ko-KR') : value
+    if (!el) return
+    el.textContent = typeof value === 'number' ? value.toLocaleString('ko-KR') : value
+    el.classList.remove('bump')
+    void el.offsetWidth // restart the animation
+    el.classList.add('bump')
   }
 
-  setClock(time, sub = '') {
+  setClock(time, warn = false) {
     if (!this.clock) return
-    this.clock.children[0].textContent = time
-    this.clock.children[1].textContent = sub
+    const t = this.clock.children[0]
+    if (t.textContent !== time) t.textContent = time
+    this.clock.classList.toggle('warn', warn)
   }
 
   /** Big yellow number over a short word, e.g. popup('+1', '장외!'). */
@@ -57,25 +59,16 @@ export class Hud {
     setTimeout(() => el.remove(), 1700)
   }
 
-  /** "다시보기" caption at the bottom left. */
-  caption(text, ms = 3500) {
-    this.capEl?.remove()
-    this.capEl = h('div', { class: 'caption joined show' },
-      h('span', { class: 'slab tag bh' }, '다시보기'),
-      h('span', { class: 'slab txt' }, text))
-    this.el.append(this.capEl)
-    const el = this.capEl
-    clearTimeout(this.capTimer)
-    this.capTimer = setTimeout(() => el.remove(), ms)
-  }
-
-  /** Key hints at the top right, one strip per player. rows: [{ slot, items: [{ keys: ['E'], label: '분사' }] }] */
-  keyHints(rows) {
+  /** Key hints at the top right, one strip per player; they fade out after `ms`.
+   *  rows: [{ slot, items: [{ keys: ['E'], label: '분사' }] }] */
+  keyHints(rows, ms = 12000) {
     this.hintsEl?.remove()
     this.hintsEl = h('div', { class: 'keyhints' }, rows.map(r => h('div', { class: 'slab kh' },
       r.slot ? h('span', { class: 'who', style: { color: r.slot === 1 ? 'var(--p1-light)' : 'var(--p2-light)' } }, `${r.slot}P`) : null,
       r.items.map(it => h('span', { class: 'it' }, it.keys.map(k => keycap(k)), it.label)))))
     this.el.append(this.hintsEl)
+    const el = this.hintsEl
+    setTimeout(() => el.classList.add('gone'), ms)
   }
 
   /** Hearts under the scoreboard (e.g. the boat's hull). */
@@ -89,6 +82,16 @@ export class Hud {
       s.innerHTML = HEART
       return s
     }))
+  }
+
+  /** How far along a course (0–1): a bar up the left edge, filling from the bottom. */
+  progress(f) {
+    if (!this.progEl) {
+      this.progFill = h('div', { class: 'fill' })
+      this.progEl = h('div', { class: 'prog' }, this.progFill, h('div', { class: 'goal' }))
+      this.el.append(this.progEl)
+    }
+    this.progFill.style.height = `${Math.max(0, Math.min(1, f)) * 100}%`
   }
 
   hide(on = true) { this.el.classList.toggle('hidden', on) }
