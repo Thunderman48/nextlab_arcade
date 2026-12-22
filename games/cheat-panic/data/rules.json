@@ -1,0 +1,14 @@
+{
+  "periods": [
+    { "seconds": 150, "speed": 85, "range": 360, "spread": 0.55, "inner": 0.5, "spin": 0 },
+    { "seconds": 150, "speed": 110, "range": 400, "spread": 0.62, "inner": 0.5, "spin": 0 },
+    { "seconds": 150, "speed": 125, "range": 420, "spread": 0.68, "inner": 0.55, "spin": 0.18 }
+  ],
+  "desk": { "cols": 6, "rows": 4, "x0": 250, "y0": 260, "dx": 150, "dy": 110 },
+  "player": { "speed": 210, "radius": 16 },
+  "copy": { "time": 2.5, "points": 50, "answers": 3 },
+  "phone": { "perSecond": 10 },
+  "fill": { "inner": 1.6, "outer": 0.55, "seat": 0.3, "phoneAnywhere": 0.35, "decay": 0.25 },
+  "detention": 15,
+  "ball": { "cooldown": 6, "speed": 520, "look": 2.4 }
+}
