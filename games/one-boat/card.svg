@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 285 148" width="285" height="148">
+  <rect width="285" height="148" fill="#2f6b45"/>
+  <path d="M70 0 C 120 50, 40 100, 90 148 L 205 148 C 160 100, 240 50, 200 0 Z" fill="#1b4f9c"/>
+  <g stroke="#3f78c8" stroke-width="3"><line x1="120" y1="20" x2="120" y2="36"/><line x1="170" y1="70" x2="170" y2="86"/><line x1="110" y1="110" x2="110" y2="126"/></g>
+  <circle cx="175" cy="32" r="14" fill="#8f9bc0"/><circle cx="170" cy="28" r="5" fill="#c9d1ea"/>
+  <ellipse cx="128" cy="62" rx="9" ry="11" fill="#ffd400"/>
+  <g transform="translate(142 100)">
+    <line x1="-8" y1="0" x2="-40" y2="12" stroke="#5a3a1a" stroke-width="5"/><line x1="8" y1="0" x2="40" y2="-6" stroke="#5a3a1a" stroke-width="5"/>
+    <polygon points="0,-34 15,-14 16,18 9,28 -9,28 -16,18 -15,-14" fill="#8a5a2b" stroke="#5a3a1a" stroke-width="3"/>
+    <circle cx="-6" cy="2" r="7" fill="#d4361f" stroke="#fff" stroke-width="2"/>
+    <polygon points="6,-6 12,6 0,6" fill="#1f66e0" stroke="#fff" stroke-width="2"/>
+  </g>
+</svg>

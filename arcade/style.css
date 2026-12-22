@@ -1,0 +1,29 @@
+/* Arcade screens. Designs: page "4차: 아케이드 화면", version 1. */
+
+/* 1 · start */
+.start .stripe1 { position: absolute; left: -40px; top: 470px; width: 760px; height: 26px; background: var(--yellow); }
+.start .stripe2 { position: absolute; left: -40px; top: 506px; width: 560px; height: 10px; background: var(--raised); }
+.start .hero { position: absolute; left: 0; top: 170px; display: flex; flex-direction: column; gap: 40px; }
+.start h1 { margin: 0; background: var(--raised); padding: 22px 80px 22px 64px; font-size: 88px; font-weight: 400; line-height: 1; }
+.start .hero .btn { align-self: flex-start; margin-left: 64px; font-size: 44px; padding: 18px 40px; gap: 26px; }
+.start .board { position: absolute; right: 48px; top: 56px; width: 400px; }
+.start .board h2 { background: var(--yellow); color: var(--bg); }
+
+/* 3 · game gallery */
+.gallery h1 { position: absolute; left: 44px; top: 30px; margin: 0; background: var(--yellow); color: var(--bg); font-size: 32px; font-weight: 400; padding: 10px 30px; }
+.gallery .sort { position: absolute; right: 44px; top: 38px; display: flex; align-items: center; gap: 10px; }
+.gallery .sort .kc { margin-right: 4px; }
+.gallery .chip { background: var(--raised); padding: 9px 22px; font-size: 20px; cursor: pointer; border: 0; color: #fff; }
+.gallery .chip.on { background: var(--yellow); color: var(--bg); }
+.gallery .grid { position: absolute; left: 44px; top: 108px; width: 1192px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 246px); gap: 18px; }
+.gallery .card { background: var(--panel); border: 4px solid var(--raised); display: flex; flex-direction: column; cursor: pointer; padding: 0; color: #fff; text-align: left; }
+.gallery .card.sel { border-color: var(--yellow); }
+.gallery .card .pic { height: 148px; background: var(--raised); display: block; width: 100%; object-fit: cover; }
+.gallery .card .name { font-size: 27px; padding: 12px 14px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gallery .card .meta { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px 12px; margin-top: auto; }
+.gallery .card .meta .num { font-size: 22px; }
+.gallery .dots { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; gap: 12px; }
+.gallery .dots span { width: 40px; height: 10px; background: var(--raised); }
+.gallery .dots span.on { background: var(--yellow); }
+.gallery .back { position: absolute; left: 44px; bottom: 22px; }
+.gallery .back .btn { font-size: 24px; padding: 10px 28px; }

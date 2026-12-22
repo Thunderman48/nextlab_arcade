@@ -1,0 +1,126 @@
+// Arcade page: 1 start → 2 nickname → 3 game gallery → (game page: 4 ready, play, 5 results).
+import { fitStage, fontsReady } from '../shared/stage.js'
+import { h, button, keycap, people, minutesEl } from '../shared/ui.js'
+import { input, menuKey } from '../shared/input.js'
+import { sfx } from '../shared/sfx.js'
+import { boardElement } from '../shared/leaderboard.js'
+import { askNickname } from '../shared/nickname.js'
+import { clearPlayers, setPlayer } from '../shared/session.js'
+import { watchIdle } from '../shared/idle.js'
+import { local } from '../shared/storage.js'
+
+const stage = fitStage()
+let screenOff = null // unsubscribes the current screen's keys
+
+function show(el, keys) {
+  screenOff?.()
+  screenOff = keys ? input.onPress(keys) : null
+  stage.replaceChildren(el)
+}
+
+// ---------- 1 · start ----------
+function startScreen() {
+  clearPlayers()
+  let busy = false
+  const play = async () => {
+    if (busy) return
+    busy = true
+    sfx.select()
+    const name = await askNickname(stage, 1)
+    busy = false
+    if (!name) return
+    setPlayer(1, name)
+    galleryScreen()
+  }
+  show(h('div', { class: 'screen start' },
+    h('div', { class: 'slab stripe1' }), h('div', { class: 'slab stripe2' }),
+    h('div', { class: 'hero' },
+      h('h1', { class: 'slab bh' }, '넥스트랩 오락실'),
+      button('시작', 'Enter', 'primary', play)),
+    boardElement()),
+  code => { if (!busy && (code === 'Enter' || menuKey(code) === 'ok')) play() })
+}
+
+// ---------- 3 · game gallery ----------
+const SORTS = [
+  { key: 'players', label: '인원', fn: (a, b) => b.players[1] - a.players[1] || a.players[0] - b.players[0] || a.title.localeCompare(b.title, 'ko') },
+  { key: 'time', label: '시간', fn: (a, b) => minOf(a) - minOf(b) || a.title.localeCompare(b.title, 'ko') },
+  { key: 'name', label: '이름', fn: (a, b) => a.title.localeCompare(b.title, 'ko') }
+]
+const minOf = g => (Array.isArray(g.minutes) ? g.minutes[0] : g.minutes)
+const PER_PAGE = 8
+let games = []
+let sortIndex = local.get('nextlab.gallerySort', 0)
+let selected = 0
+
+function galleryScreen() {
+  const sorted = () => [...games].sort(SORTS[sortIndex].fn)
+  let list = sorted()
+  selected = Math.min(selected, list.length - 1)
+
+  const open = g => {
+    sfx.select()
+    location.href = `games/${g.slug}/`
+  }
+  const back = () => { sfx.back(); selected = 0; startScreen() }
+
+  const root = h('div', { class: 'screen gallery' })
+  function render() {
+    const page = Math.floor(selected / PER_PAGE)
+    const pages = Math.max(1, Math.ceil(list.length / PER_PAGE))
+    root.replaceChildren(
+      h('h1', { class: 'slab bh' }, '게임 선택'),
+      h('div', { class: 'sort' }, keycap('Q'), SORTS.map((s, i) =>
+        h('button', { class: `slab chip bh${i === sortIndex ? ' on' : ''}`, onclick: () => setSort(i) }, s.label))),
+      h('div', { class: 'grid' }, list.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE).map((g, j) => {
+        const i = page * PER_PAGE + j
+        return h('button', { class: `card${i === selected ? ' sel' : ''}`, onclick: () => open(g), onpointerenter: () => { if (selected !== i) { selected = i; render() } } },
+          h('img', { class: 'pic', src: `games/${g.slug}/card.svg`, alt: '' }),
+          h('span', { class: 'name bh' }, g.title),
+          h('span', { class: 'meta' }, minutesEl(g.minutes), people(g.players[1], { min: g.players[0] })))
+      })),
+      h('div', { class: 'dots' }, pages > 1 ? Array.from({ length: pages }, (_, p) => h('span', { class: `slab${p === page ? ' on' : ''}` })) : []),
+      h('div', { class: 'back' }, button('뒤로', 'Esc', 'secondary', back)))
+  }
+  function setSort(i) {
+    const current = list[selected]
+    sortIndex = i
+    local.set('nextlab.gallerySort', i)
+    list = sorted()
+    selected = Math.max(0, list.indexOf(current))
+    sfx.move()
+    render()
+  }
+  function move(dx, dy) {
+    const col = selected % 4
+    let next = selected
+    if (dx) next = col + dx < 0 || col + dx > 3 ? selected : selected + dx
+    if (dy) next = selected + dy * 4
+    if (next < 0 || next >= list.length) return
+    selected = next
+    sfx.move()
+    render()
+  }
+
+  render()
+  show(root, code => {
+    if (code === 'KeyQ') return setSort((sortIndex + 1) % SORTS.length)
+    const k = menuKey(code)
+    if (k === 'left') move(-1, 0)
+    else if (k === 'right') move(1, 0)
+    else if (k === 'up') move(0, -1)
+    else if (k === 'down') move(0, 1)
+    else if (k === 'ok') open(list[selected])
+    else if (k === 'back') back()
+  })
+}
+
+// ---------- boot ----------
+async function boot() {
+  const [slugs] = await Promise.all([fetch('games.json').then(r => r.json()), fontsReady()])
+  games = (await Promise.all(slugs.map(slug => fetch(`games/${slug}/data/game.json`).then(r => r.json()).then(m => ({ ...m, slug })).catch(() => null)))).filter(Boolean)
+  // Coming back from a game ends that visitor's turn: the next visitor starts at the start screen.
+  startScreen()
+  watchIdle(() => { if (!stage.querySelector('.start') || stage.querySelector('.dim')) startScreen() })
+}
+boot()
