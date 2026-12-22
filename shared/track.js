@@ -98,7 +98,7 @@ export class Track {
   }
 
   /** Draw the road: outline, surface, and a dashed centre line. */
-  draw(g, { road, edge, line, ink, outline = 5, extra = 0 }) {
+  draw(g, { road, edge, line, ink, outline = 5, extra = 0, kerb = null }) {
     const w = this.width / 2
     const strip = (half, color) => {
       // a thick polyline drawn as quads plus round joints keeps the width even around bends
@@ -114,6 +114,16 @@ export class Track {
     }
     if (outline) strip(w + extra + outline, ink)
     if (extra) strip(w + extra, edge)
+    if (extra && kerb) {
+      // red-and-white kerbs: red dashes on the edge strip, drawn before the road covers the middle
+      g.lineStyle(extra * 2 + 4, kerb)
+      for (let s = 0; s < this.length; s += 40) {
+        for (const side of [-1, 1]) {
+          const a = this.at(s, side * (w + extra / 2)), b = this.at(s + 20, side * (w + extra / 2))
+          g.lineBetween(a.x, a.y, b.x, b.y)
+        }
+      }
+    }
     strip(w, road)
     if (line) {
       g.lineStyle(4, line, 0.8)
