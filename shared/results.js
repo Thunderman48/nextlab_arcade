@@ -29,9 +29,9 @@ const CSS = `
  * mode 'versus': players ranked by score, the first one wins.
  * mode 'team':  everyone gets the same points (co-op).
  * players: [{ slot, name, score, points }]. score is the game's own number; points go on the leaderboard.
- * headline: optional banner text (e.g. '도착!' or '침몰…').
+ * headline: optional banner text (e.g. '도착!' or '침몰…'). lowerWins: the smallest score wins (golf).
  */
-export function showResults(parent, { mode, players, headline, scoreLabel, onContinue }) {
+export function showResults(parent, { mode, players, headline, scoreLabel, lowerWins, onContinue }) {
   if (!document.getElementById('results-css')) document.head.append(h('style', { id: 'results-css' }, CSS))
   stopMusic()
   for (const p of players) addPoints(p.name, p.points)
@@ -41,7 +41,8 @@ export function showResults(parent, { mode, players, headline, scoreLabel, onCon
   const fmt = n => n.toLocaleString('ko-KR')
 
   if (mode === 'versus') {
-    const [w, ...rest] = [...players].sort((a, b) => b.score - a.score)
+    // lowerWins: golf-style, the smallest score wins
+    const [w, ...rest] = [...players].sort((a, b) => lowerWins ? a.score - b.score : b.score - a.score)
     left.append(
       h('div', { class: 'slab banner bh' }, headline || '승리!'),
       h('div', { class: 'winner' },

@@ -50,6 +50,7 @@ export class Fx {
   /** A number or word that pops up and floats away, e.g. "+10". */
   text(x, y, str, color, size = 30) {
     const t = this.scene.add.text(x, y, str, worldText(this.S, color, size)).setOrigin(0.5).setDepth(50)
+    this.scene.uiCam?.ignore(t) // scenes with a separate UI camera keep world text in the world
     this.texts.push({ t, life: 0.9, y })
   }
 

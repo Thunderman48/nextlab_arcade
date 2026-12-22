@@ -1,0 +1,81 @@
+{
+ "cell": 40,
+ "top": 110,
+ "maxStrokes": 8,
+ "ball": {
+  "radius": 9,
+  "maxSpeed": 980,
+  "rollDecel": 55,
+  "rollDrag": 0.9,
+  "sandDecel": 700,
+  "bounce": 0.78,
+  "bumper": 1.35,
+  "holeRadius": 15,
+  "sinkSpeed": 430
+ },
+ "meter": {
+  "speed": 1.4
+ },
+ "aim": {
+  "speed": 2.2,
+  "fineSpeed": 0.6
+ },
+ "monster": {
+  "radius": 18,
+  "speed": 45,
+  "kick": 380,
+  "knockSpeed": 200
+ },
+ "cards": [
+  {
+   "id": "power",
+   "name": "강타",
+   "desc": "1.6배 멀리"
+  },
+  {
+   "id": "curveL",
+   "name": "왼쪽 커브",
+   "desc": "왼쪽으로 휘어감"
+  },
+  {
+   "id": "curveR",
+   "name": "오른쪽 커브",
+   "desc": "오른쪽으로 휘어감"
+  },
+  {
+   "id": "hop",
+   "name": "점프 샷",
+   "desc": "처음엔 장애물 위로 날아감"
+  },
+  {
+   "id": "magnet",
+   "name": "자석",
+   "desc": "홀 근처에서 빨려 들어감"
+  },
+  {
+   "id": "bomb",
+   "name": "폭탄 공",
+   "desc": "멈추면 펑! 몬스터 날림"
+  },
+  {
+   "id": "ghost",
+   "name": "유령 공",
+   "desc": "벽을 통과"
+  },
+  {
+   "id": "free",
+   "name": "공짜 샷",
+   "desc": "타수에 안 들어감"
+  }
+ ],
+ "startHand": [
+  "power",
+  "hop"
+ ],
+ "points": {
+  "base": 400,
+  "perUnder": 60,
+  "perOver": 30,
+  "knock": 20
+ }
+}
