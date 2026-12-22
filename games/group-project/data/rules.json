@@ -1,0 +1,16 @@
+{
+  "seconds": 360,
+  "player": { "speed": 230, "radius": 18 },
+  "work": { "research": 4, "slides": 5, "papers": 3, "print": 6, "jamChance": 0.5, "jamTaps": 8, "rehearse": 12 },
+  "goals": [
+    { "id": "nap", "name": "낮잠 3번 자기", "need": 3 },
+    { "id": "ramen", "name": "라면 끓여 먹기", "need": 1 },
+    { "id": "game", "name": "실습실 PC로 게임 20초", "need": 20 },
+    { "id": "coffee", "name": "커피 4잔 마시기", "need": 4 },
+    { "id": "phone", "name": "폰 25초 보기", "need": 25 },
+    { "id": "cover", "name": "표지에 내 이름만 (직접 제출)", "need": 1 }
+  ],
+  "slack": { "nap": 4, "ramen": 7, "coffee": 2 },
+  "grades": [[95, "A+", 800], [85, "A", 650], [70, "B", 500], [50, "C", 350], [30, "D", 200], [0, "F", 80]],
+  "goalBonus": 250
+}
