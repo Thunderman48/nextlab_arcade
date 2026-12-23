@@ -88,13 +88,13 @@ Additions in the prototype (2026-12-22), to be approved by the team:
 The approved ideas in `game-options.md`. The build order is the order the user gives Claude Code.
 
 ### Prototype (2026-12-22)
-Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (see the table), leaving 13 games. Local play only (1–2 players on one keyboard); connecting computers comes later. Titles are working titles. Design notes for each game: `concepts/<folder>.md`.
+Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (see the table), leaving 13 games; later that day 3 more went, leaving 10. Local play only (1–2 players on one keyboard); connecting computers comes later. Titles are working titles. Design notes for each game: `concepts/<folder>.md`.
 
 | # | Idea | Folder | Players | Notes |
 | --- | --- | --- | --- | --- |
 | 1 | Upgrade Duel → **업그레이드 결투** | `upgrade-duel` | 2 | First to 5 (user, 2026-12-23); no spike trap; the loser picks an upgrade, the winner's round adds a trap. Hold fire to aim (up/down) along a shown arc, release to shoot; bullets fall in an arc, and bullets that meet cancel out, the stronger one breaking through (2026-12-23) |
 | 2 | Rescue Team HQ | — | — | Deleted (user, 2026-12-23); it's in the git history |
-| 3 | Expedition Crew → **탐험선 크루** | `expedition-crew` | 1–2 | Helm, two cannons (can hit your own hull), shield, repairs; 3 seas to a kraken |
+| 3 | Expedition Crew | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 4 | Guild Radio | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 5 | Hold the Drill | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 6 | The Group Project | — | — | Deleted (user, 2026-12-23); it's in the git history |
@@ -105,7 +105,7 @@ Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (
 | 11 | 배달 Rider Wars → **배달 라이더 워즈** | `delivery-wars` | 1–2 | One-screen city, star ratings, ram to steal orders |
 | 12 | Friendly Fire Extraction | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 13 | One Boat, Four Oars → **한배 탄 사이** | `one-boat` | 1–2 | One river to a waterfall, about 5 minutes |
-| 14 | Tilt Island → **기우뚱 섬** | `tilt-island` | 1–2 | The island sails toward its heavy side; carry crates and the anchor |
+| 14 | Tilt Island | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 15 | Cake Run → **케이크 배달** | `cake-run` | 1–2 | Two ends of one cake board; the stack sways and drops layers |
 | 16 | Noodle Knights → **국수 기사단** | `noodle-knights` | 2 | Top-down sumo with springy giant weapons; 5 arenas |
 | 17 | Rocket Office Chairs → **로켓 의자** | `rocket-chairs` | 2 | First to 5 ring-outs (user, 2026-12-23); stronger bumper knockback, and the spray pushes the rival (user, 2026-12-23); the roof collapses after 40 s |
@@ -114,9 +114,9 @@ Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (
 | 20 | Dungeon Dive | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 21 | Mystery Dungeon Rescue → **구조 던전** | `rescue-dungeon` | 1–2 | Turn-based, 5 floors, the lost squirrel on the last |
 | 22 | Beat Dungeon | — | — | Deleted (user, 2026-12-23): it was remade as a versus rhythm game, then removed. It's in the git history if it's wanted again |
-| 23 | Visitor-Built Dungeon → **방문자 던전** | `visitor-dungeon` | 1–2 | Build a room (path always kept open), raid other visitors' rooms; saved on the booth PC |
+| 23 | Visitor-Built Dungeon | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 5 holes, shot cards, windmills and sliding walls instead of monsters; no penalty stroke for water (2026-12-23) |
-| 25 | Two-Seat Tanks → **2인승 탱크** | `two-seat-tank` | 1–2 | Co-op on one PC (see below); driver and gunner swap each stage |
+| 25 | Two-Seat Tanks → **2인승 탱크** | `two-seat-tank` | 1–2 | 3 stages (was 6), each laid out around cover, chokepoints and flanking routes; 5 hearts (user, 2026-12-23) |
 | 26 | Last Place Builds | — | — | Deleted (user, 2026-12-23); it's in the git history |
 
 **Changes from the plans, to be approved by the team** (details in each concept doc):
