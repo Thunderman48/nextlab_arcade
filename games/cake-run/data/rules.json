@@ -1,5 +1,4 @@
 {
- "length": 12000,
  "width": 900,
  "board": 170,
  "end": {
@@ -9,30 +8,57 @@
   "radius": 18
  },
  "cake": {
-  "radius": 50,
-  "startLayers": 3,
-  "soloLayers": 2,
-  "max": 8,
-  "inertia": 0.0022,
+  "radius": 52,
+  "topRadius": 30,
+  "startLayers": 20,
+  "soloLayers": 14,
+  "inertia": 0.0034,
   "spring": 9,
-  "damp": 2.6,
+  "topple": 6.5,
+  "tip": 5,
+  "damp": 1.5,
   "gripDamp": 6,
   "limit": 1.0,
-  "perLayer": 0.07,
-  "jolt": 0.9
+  "jolt": 0.9,
+  "sway": 4.5
  },
  "street": {
-  "every": 380,
-  "stalls": 0.8,
-  "people": 1.6,
-  "kids": 0.25,
-  "puddles": 0.3,
-  "bumps": 0.22,
-  "layers": 0.35
+  "people": 5,
+  "kids": 0
  },
  "score": {
-  "layer": 150,
-  "par": 260,
+  "layer": 100,
+  "par": 150,
   "perSecond": 4
+ },
+ "course": [
+  "crowd",
+  "gate",
+  "spikes",
+  "carts",
+  "gate",
+  "kids",
+  "spikes",
+  "carts",
+  "mix"
+ ],
+ "spike": {
+  "w": 100,
+  "h": 64,
+  "period": 2.6,
+  "warn": 0.6,
+  "up": 0.7
+ },
+ "cart": {
+  "w": 170,
+  "h": 70,
+  "speed": [
+   230,
+   330
+  ],
+  "push": 2.2
+ },
+ "gate": {
+  "gap": 150
  }
 }

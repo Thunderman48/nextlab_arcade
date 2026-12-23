@@ -88,7 +88,7 @@ Additions in the prototype (2026-12-22), to be approved by the team:
 The approved ideas in `game-options.md`. The build order is the order the user gives Claude Code.
 
 ### Prototype (2026-12-22)
-Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (see the table), leaving 13 games; later that day 3 more went, leaving 10. Local play only (1–2 players on one keyboard); connecting computers comes later. Titles are working titles. Design notes for each game: `concepts/<folder>.md`.
+Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (see the table), leaving 13 games; later that day 4 more went, leaving 9. Local play only (1–2 players on one keyboard); connecting computers comes later. Titles are working titles. Design notes for each game: `concepts/<folder>.md`.
 
 | # | Idea | Folder | Players | Notes |
 | --- | --- | --- | --- | --- |
@@ -106,13 +106,13 @@ Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (
 | 12 | Friendly Fire Extraction | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 13 | One Boat, Four Oars → **한배 탄 사이** | `one-boat` | 1–2 | One river to a waterfall, about 5 minutes |
 | 14 | Tilt Island | — | — | Deleted (user, 2026-12-23); it's in the git history |
-| 15 | Cake Run → **케이크 배달** | `cake-run` | 1–2 | Two ends of one cake board; the stack sways and drops layers |
+| 15 | Cake Run → **케이크 배달** | `cake-run` | 1–2 | Starts with 20 layers and loses them; a short set course of spike waves, food trucks, narrow gates; top-heavy wobble (user, 2026-12-23) |
 | 16 | Noodle Knights → **국수 기사단** | `noodle-knights` | 2 | Top-down sumo with springy giant weapons; 5 arenas |
 | 17 | Rocket Office Chairs → **로켓 의자** | `rocket-chairs` | 2 | First to 5 ring-outs (user, 2026-12-23); stronger bumper knockback, and the spray pushes the rival (user, 2026-12-23); the roof collapses after 40 s |
 | 18 | Escort the Idiot King | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 19 | 병맛 Olympics | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 20 | Dungeon Dive | — | — | Deleted (user, 2026-12-23); it's in the git history |
-| 21 | Mystery Dungeon Rescue → **구조 던전** | `rescue-dungeon` | 1–2 | Turn-based, 5 floors, the lost squirrel on the last |
+| 21 | Mystery Dungeon Rescue | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 22 | Beat Dungeon | — | — | Deleted (user, 2026-12-23): it was remade as a versus rhythm game, then removed. It's in the git history if it's wanted again |
 | 23 | Visitor-Built Dungeon | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 5 holes, shot cards, windmills and sliding walls instead of monsters; no penalty stroke for water (2026-12-23) |
