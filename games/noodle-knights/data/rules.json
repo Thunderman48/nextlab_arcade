@@ -1,24 +1,123 @@
 {
-  "winScore": 10,
-  "roundSeconds": 25,
-  "shrinkPerSecond": 10,
-  "minSize": 130,
-  "pointsPerScore": 100,
-  "knight": { "radius": 26, "accel": 1500, "speed": 240, "friction": 5, "iceFriction": 0.5, "jump": 0.5, "windSlow": 0.45 },
-  "swing": { "maxCharge": 0.9, "base": 7, "extra": 11, "time": 0.55, "spring": 60, "damping": 9, "pull": 0.022, "hit": 0.6, "stun": 0.35, "minSpin": 3.5 },
-  "weapons": [
-    { "id": "baguette", "name": "바게트", "length": 120, "width": 16, "mass": 0.8, "color": "wood" },
-    { "id": "fish", "name": "언 생선", "length": 95, "width": 26, "mass": 1.5, "color": "cyan" },
-    { "id": "cone", "name": "고깔 장대", "length": 150, "width": 12, "mass": 1.3, "color": "orange" },
-    { "id": "walker", "name": "보행기", "length": 70, "width": 40, "mass": 2.0, "color": "grey" },
-    { "id": "onion", "name": "대파", "length": 135, "width": 12, "mass": 0.55, "color": "green" },
-    { "id": "hammer", "name": "뿅망치", "length": 80, "width": 30, "mass": 1.0, "color": "red", "stun": 1.0 }
-  ],
-  "arenas": [
-    { "id": "ring", "name": "씨름판", "shape": "circle", "r": 270, "bg": "sand" },
-    { "id": "pan", "name": "떡볶이 팬", "shape": "circle", "r": 280, "bg": "yellow", "cakes": 6 },
-    { "id": "bus", "name": "버스 지붕", "shape": "rect", "w": 680, "h": 300, "bg": "slate", "sway": 260 },
-    { "id": "ice", "name": "빙판", "shape": "circle", "r": 260, "bg": "cyan", "ice": true },
-    { "id": "fan", "name": "대형 선풍기", "shape": "rect", "w": 560, "h": 420, "bg": "purple", "wind": 330 }
-  ]
+ "winScore": 5,
+ "roundSeconds": 25,
+ "shrinkPerSecond": 10,
+ "minSize": 130,
+ "pointsPerScore": 100,
+ "knight": {
+  "radius": 26,
+  "accel": 1500,
+  "speed": 240,
+  "friction": 5,
+  "iceFriction": 0.5,
+  "jump": 0.5,
+  "windSlow": 0.45
+ },
+ "swing": {
+  "maxCharge": 0.9,
+  "base": 7,
+  "extra": 11,
+  "time": 0.55,
+  "spring": 60,
+  "damping": 9,
+  "pull": 0.022,
+  "hit": 0.66,
+  "stun": 0.35,
+  "minSpin": 3.5,
+  "tipBonus": 0.08
+ },
+ "weapons": [
+  {
+   "id": "baguette",
+   "name": "바게트",
+   "length": 120,
+   "width": 16,
+   "mass": 0.8,
+   "color": "wood"
+  },
+  {
+   "id": "fish",
+   "name": "언 생선",
+   "length": 95,
+   "width": 26,
+   "mass": 1.5,
+   "color": "cyan"
+  },
+  {
+   "id": "cone",
+   "name": "고깔 장대",
+   "length": 150,
+   "width": 12,
+   "mass": 1.3,
+   "color": "orange"
+  },
+  {
+   "id": "walker",
+   "name": "보행기",
+   "length": 70,
+   "width": 40,
+   "mass": 2.0,
+   "color": "grey"
+  },
+  {
+   "id": "onion",
+   "name": "대파",
+   "length": 135,
+   "width": 12,
+   "mass": 0.55,
+   "color": "green"
+  },
+  {
+   "id": "hammer",
+   "name": "뿅망치",
+   "length": 80,
+   "width": 30,
+   "mass": 1.0,
+   "color": "red",
+   "stun": 1.0
+  }
+ ],
+ "arenas": [
+  {
+   "id": "ring",
+   "name": "씨름판",
+   "shape": "circle",
+   "r": 270,
+   "bg": "sand"
+  },
+  {
+   "id": "pan",
+   "name": "떡볶이 팬",
+   "shape": "circle",
+   "r": 280,
+   "bg": "yellow",
+   "cakes": 6
+  },
+  {
+   "id": "bus",
+   "name": "버스 지붕",
+   "shape": "rect",
+   "w": 680,
+   "h": 300,
+   "bg": "slate",
+   "sway": 260
+  },
+  {
+   "id": "ice",
+   "name": "빙판",
+   "shape": "circle",
+   "r": 260,
+   "bg": "cyan",
+   "ice": true
+  },
+  {
+   "id": "fan",
+   "name": "대형 선풍기",
+   "shape": "rect",
+   "w": 560,
+   "h": 420,
+   "bg": "purple",
+   "wind": 330
+  }
+ ]
 }

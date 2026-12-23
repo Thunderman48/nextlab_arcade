@@ -107,7 +107,7 @@ Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (
 | 13 | One Boat, Four Oars → **한배 탄 사이** | `one-boat` | 1–2 | One river to a waterfall, about 5 minutes |
 | 14 | Tilt Island | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 15 | Cake Run → **케이크 배달** | `cake-run` | 1–2 | Starts with 20 layers and loses them; a short set course of spike waves, food trucks, narrow gates; top-heavy wobble (user, 2026-12-23) |
-| 16 | Noodle Knights → **국수 기사단** | `noodle-knights` | 2 | Top-down sumo with springy giant weapons; 5 arenas |
+| 16 | Noodle Knights → **국수 기사단** | `noodle-knights` | 2 | Top-down sumo with springy giant weapons; 5 arenas; first to 5, swing knockback +10% with a small extra at the tip (user, 2026-12-23) |
 | 17 | Rocket Office Chairs → **로켓 의자** | `rocket-chairs` | 2 | First to 5 ring-outs (user, 2026-12-23); stronger bumper knockback, and the spray pushes the rival (user, 2026-12-23); the roof collapses after 40 s |
 | 18 | Escort the Idiot King | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 19 | 병맛 Olympics | — | — | Deleted (user, 2026-12-23); it's in the git history |

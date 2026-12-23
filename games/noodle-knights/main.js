@@ -286,7 +286,8 @@ class SumoScene extends Phaser.Scene {
       const px = -Math.sin(att.th) * dirSign, py = Math.cos(att.th) * dirSign
       if (att.swingT > 0 && spin > W.minSpin && !att.hit) {
         att.hit = true
-        const impulse = W.hit * spin * u * att.w.mass / Math.max(0.6, 1)
+        // hits further along the weapon push harder (u), and the tip a touch more on top (tipBonus)
+        const impulse = W.hit * spin * u * att.w.mass * (1 + W.tipBonus * c.u)
         vic.vx += px * impulse; vic.vy += py * impulse
         vic.stun = att.w.stun ?? W.stun
         vic.squash = 1
