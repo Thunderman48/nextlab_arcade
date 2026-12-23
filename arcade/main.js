@@ -128,6 +128,12 @@ function galleryScreen() {
   })
 }
 
+// Scores saved by a game in another tab of this browser show up on the start screen at once.
+addEventListener('storage', e => {
+  if (e.key !== 'nextlab.leaderboard.v1') return
+  stage.querySelector('.start .board')?.replaceWith(boardElement())
+})
+
 // ---------- boot ----------
 async function boot() {
   const [slugs] = await Promise.all([fetch('games.json').then(r => r.json()), fontsReady()])
