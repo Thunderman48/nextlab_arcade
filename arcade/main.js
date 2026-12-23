@@ -74,13 +74,24 @@ function galleryScreen() {
         h('button', { class: `slab chip bh${i === sortIndex ? ' on' : ''}`, onclick: () => setSort(i) }, s.label))),
       h('div', { class: 'grid' }, list.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE).map((g, j) => {
         const i = page * PER_PAGE + j
-        return h('button', { class: `card${i === selected ? ' sel' : ''}`, onclick: () => open(g), onpointerenter: () => { if (selected !== i) { selected = i; render() } } },
+        return h('button', { class: `card${i === selected ? ' sel' : ''}`, onclick: () => open(g), onpointermove: e => hover(e, i) },
           h('img', { class: 'pic', src: `games/${g.slug}/card.jpg`, alt: '' }),
           h('span', { class: 'name bh' }, g.title),
           h('span', { class: 'meta' }, minutesEl(g.minutes), people(g.players[1], { min: g.players[0] })))
       })),
       h('div', { class: 'dots' }, pages > 1 ? Array.from({ length: pages }, (_, p) => h('span', { class: `slab${p === page ? ' on' : ''}` })) : []),
       h('div', { class: 'back' }, button('뒤로', 'Esc', 'secondary', back)))
+  }
+  // Hover selects a card only when a mouse really moves over it. Redrawing puts a new card under a resting
+  // pointer (or under the last tap on a tablet), and that must not take the selection back from the keys.
+  let lastX = null, lastY = null
+  function hover(e, i) {
+    if (e.pointerType !== 'mouse') return
+    const moved = lastX != null && Math.hypot(e.clientX - lastX, e.clientY - lastY) > 3
+    lastX = e.clientX; lastY = e.clientY
+    if (!moved || selected === i) return
+    selected = i
+    render()
   }
   function setSort(i) {
     const current = list[selected]
