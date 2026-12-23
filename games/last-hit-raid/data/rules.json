@@ -1,11 +1,79 @@
 {
-  "arena": { "x0": 40, "y0": 150, "x1": 1240, "y1": 700 },
-  "player": { "radius": 18, "speed": 260, "accel": 2200, "hearts": 3, "cooldown": 0.16, "bullet": 760, "dash": 620, "dashTime": 0.16, "dashCool": 0.9, "stun": 0.6, "reviveTime": 2, "getUp": 8, "soloGetUp": 4, "hurtSafe": 1.2 },
+  "arena": {
+    "x0": 40,
+    "y0": 150,
+    "x1": 1240,
+    "y1": 700
+  },
+  "player": {
+    "radius": 18,
+    "speed": 260,
+    "accel": 2200,
+    "hearts": 3,
+    "cooldown": 0.16,
+    "bullet": 760,
+    "dash": 620,
+    "dashTime": 0.16,
+    "dashCool": 0.9,
+    "stun": 0.6,
+    "reviveTime": 2,
+    "getUp": 8,
+    "soloGetUp": 4,
+    "hurtSafe": 1.2
+  },
   "hiddenBelow": 0.25,
-  "score": { "hit": 1, "treasure": 500, "down": 50 },
+  "score": {
+    "hit": 0,
+    "treasure": 1,
+    "down": 0
+  },
   "bosses": [
-    { "id": "slime", "name": "슬라임 왕", "hp": 140, "radius": 70, "color": "green", "floor": "cyan", "attacks": ["hop", "ring", "spawn", "hop", "ring"] },
-    { "id": "robot", "name": "깡통 로봇", "hp": 180, "radius": 62, "color": "grey", "floor": "yellow", "attacks": ["laser", "missiles", "charge", "missiles", "laser", "charge"] },
-    { "id": "dragon", "name": "용", "hp": 230, "radius": 78, "color": "red", "floor": "purple", "attacks": ["breath", "fireballs", "tail", "summon", "breath", "fireballs"] }
+    {
+      "id": "slime",
+      "name": "슬라임 왕",
+      "hp": 70,
+      "radius": 70,
+      "color": "green",
+      "floor": "cyan",
+      "attacks": [
+        "hop",
+        "ring",
+        "spawn",
+        "hop",
+        "ring"
+      ]
+    },
+    {
+      "id": "robot",
+      "name": "깡통 로봇",
+      "hp": 90,
+      "radius": 62,
+      "color": "grey",
+      "floor": "yellow",
+      "attacks": [
+        "laser",
+        "missiles",
+        "charge",
+        "missiles",
+        "laser",
+        "charge"
+      ]
+    },
+    {
+      "id": "dragon",
+      "name": "용",
+      "hp": 115,
+      "radius": 78,
+      "color": "red",
+      "floor": "purple",
+      "attacks": [
+        "breath",
+        "fireballs",
+        "tail",
+        "summon",
+        "breath",
+        "fireballs"
+      ]
+    }
   ]
 }

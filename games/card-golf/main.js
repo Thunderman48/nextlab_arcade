@@ -247,14 +247,12 @@ class GolfScene extends Phaser.Scene {
     if (f.hop > 0) return
     const here = this.cell(b.x, b.y)
     if (here === '~' || here === ' ') {
-      // splash: back to where the shot came from, one stroke penalty
+      // splash: back to where the shot came from, with no penalty stroke
+      // (a ball knocked in by the other ball, a bomb or a slime mustn't cost its owner, which helps the rival)
       this.fx.ring(b.x, b.y, { color: C.waterLight, r0: 6, r1: 40, width: 5 })
       this.fx.burst(b.x, b.y, { n: 10, color: [C.white, C.waterLight], speed: [60, 180], size: [3, 6] })
       sfx.splash()
       b.x = b.last.x; b.y = b.last.y; b.vx = b.vy = 0; b.moving = false
-      p.strokes++
-      this.updateScores()
-      this.fx.text(b.x, b.y - 30, '+1', S.c.red, 26)
       return
     }
     for (const u of this.bumpers) {

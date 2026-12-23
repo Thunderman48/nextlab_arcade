@@ -62,7 +62,9 @@ class RaidScene extends Phaser.Scene {
   }
 
   startBoss() {
-    const def = R.bosses[this.bossIdx]
+    // after the 3 bosses, a tied 2-player match gets a deciding boss (the bosses repeat)
+    const def = R.bosses[this.bossIdx % R.bosses.length]
+    this.decider = this.bossIdx >= R.bosses.length
     this.bossIdx++
     const hp = def.hp * (this.solo ? 0.7 : 1)
     this.boss = { def, x: 640, y: 300, vx: 0, vy: 0, hp, max: hp, r: def.radius, state: 'idle', wait: 1.5, step: 0, flash: 0, z: 0, squash: 0, angle: 0 }
@@ -74,7 +76,7 @@ class RaidScene extends Phaser.Scene {
     this.over = false
     for (const p of this.players) { p.down = false; p.hearts = PL.hearts; p.stun = 0 }
     this.drawFloor()
-    this.hud.popup(`${this.bossIdx}/3`, def.name)
+    this.hud.popup(this.decider ? null : `${this.bossIdx}/${R.bosses.length}`, this.decider ? `결승! ${def.name}` : def.name)
   }
 
   drawFloor() {
@@ -190,8 +192,6 @@ class RaidScene extends Phaser.Scene {
     if (p.hearts <= 0) {
       p.down = true
       p.downT = this.solo ? PL.soloGetUp : PL.getUp
-      p.points = Math.max(0, p.points - R.score.down)
-      this.updateScores()
       sfx.fall()
     }
   }
@@ -402,8 +402,6 @@ class RaidScene extends Phaser.Scene {
         s.life = 0
         b.hp--
         b.flash = 0.06
-        s.from.points += R.score.hit
-        this.updateScores()
         this.fx.burst(s.x, s.y, { n: 3, color: [C.white, pcol(s.from.slot)], speed: [60, 160], size: [3, 5] })
         if (b.hp <= 0) return this.bossDown(s.from)
       }
@@ -430,7 +428,7 @@ class RaidScene extends Phaser.Scene {
     this.fx.burst(b.x, b.y, { n: 40, color: [C[b.def.color] ?? C.grey, C.white, C.yellow], shape: 'square', speed: [150, 480], size: [6, 12] })
     // the treasure flies to whoever got the last hit
     for (let i = 0; i < 24; i++) this.fx.burst(b.x, b.y, { n: 1, color: C.yellow, vx: (p.x - b.x) * 1.6, vy: (p.y - b.y) * 1.6, speed: [40, 160], size: [6, 9], life: [0.6, 0.8], drag: 1, shape: 'circle' })
-    this.hud.popup(`+${R.score.treasure}`, this.solo ? '보물!' : `막타! ${SHAPE[p.slot]} ${p.name}`)
+    this.hud.popup('+1', this.solo ? '보물!' : `막타! ${SHAPE[p.slot]} ${p.name}`)
     sfx.win()
     this.bullets = []; this.ebullets = []; this.zones = []; this.minions = []
     this.time.delayedCall(2600, () => this.next())
@@ -445,7 +443,9 @@ class RaidScene extends Phaser.Scene {
   }
 
   next() {
-    if (this.bossIdx >= R.bosses.length) return this.end()
+    const [a, b] = this.players
+    const tied = !this.solo && a.points === b.points
+    if (this.bossIdx >= R.bosses.length && !tied) return this.end()
     this.fx.clear()
     this.startBoss()
   }
@@ -453,7 +453,7 @@ class RaidScene extends Phaser.Scene {
   end() {
     if (this.solo) {
       const p = this.players[0]
-      this.onEnd({ mode: 'team', headline: `보물 ${p.treasure}개`, scoreLabel: `보스 ${p.treasure}/${R.bosses.length}`, players: [{ slot: p.slot, name: p.name, score: p.points, points: p.points }] })
+      this.onEnd({ mode: 'team', headline: `보물 ${p.treasure}개`, scoreLabel: `보스 ${p.treasure}/${this.bossIdx}`, players: [{ slot: p.slot, name: p.name, score: p.points, points: p.points }] })
     } else {
       this.onEnd({ mode: 'versus', players: this.players.map(p => ({ slot: p.slot, name: p.name, score: p.points, points: p.points })) })
     }

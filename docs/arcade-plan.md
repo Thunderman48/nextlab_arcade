@@ -98,7 +98,7 @@ Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (
 | 4 | Guild Radio | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 5 | Hold the Drill | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 6 | The Group Project | — | — | Deleted (user, 2026-12-23); it's in the git history |
-| 7 | Last Hit Raid → **막타 레이드** | `last-hit-raid` | 1–2 | 3 bosses; the last hit takes the treasure; the health bar hides below 25% |
+| 7 | Last Hit Raid → **막타 레이드** | `last-hit-raid` | 1–2 | 3 bosses (HP halved); only the last hit scores, a tie brings a deciding boss; the health bar hides below 25% (2026-12-23) |
 | 8 | K-Drama Disaster | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 9 | Who Am I? | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 10 | 커닝 Panic | — | — | Deleted (user, 2026-12-23); it's in the git history |
@@ -115,7 +115,7 @@ Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (
 | 21 | Mystery Dungeon Rescue → **구조 던전** | `rescue-dungeon` | 1–2 | Turn-based, 5 floors, the lost squirrel on the last |
 | 22 | Beat Dungeon | — | — | Deleted (user, 2026-12-23): it was remade as a versus rhythm game, then removed. It's in the git history if it's wanted again |
 | 23 | Visitor-Built Dungeon → **방문자 던전** | `visitor-dungeon` | 1–2 | Build a room (path always kept open), raid other visitors' rooms; saved on the booth PC |
-| 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 9 holes, shot cards, slimes |
+| 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 9 holes, shot cards, slimes; no penalty stroke for water (2026-12-23) |
 | 25 | Two-Seat Tanks → **2인승 탱크** | `two-seat-tank` | 1–2 | Co-op on one PC (see below); driver and gunner swap each stage |
 | 26 | Last Place Builds | — | — | Deleted (user, 2026-12-23); it's in the git history |
 

@@ -8,7 +8,7 @@
 - Cards (used up when played): 강타, 왼쪽/오른쪽 커브, 점프 샷 (flies over walls, water and slimes at first), 자석, 폭탄 공, 유령 공 (through walls), 공짜 샷 (no stroke).
 - Start with 2 cards; after each hole every player picks 1 of 3 new cards.
 - Slimes wander some holes. A fast ball knocks a slime out; a slime that touches a slow or resting ball kicks it somewhere random.
-- Water: back to where you shot from, +1 stroke. Sand: the ball stops fast. Bumpers bounce hard.
+- Water: back to where you shot from, with no penalty stroke (changed 2026-12-23, user: a ball knocked in by the rival mustn't help the rival). Sand: the ball stops fast. Bumpers bounce hard.
 - 8 strokes max per hole.
 
 ## Points
