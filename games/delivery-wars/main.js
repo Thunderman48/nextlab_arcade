@@ -334,11 +334,11 @@ class CityScene extends Phaser.Scene {
     let ti = 0
     // waiting orders above the restaurants
     for (const s of this.shops) {
-      this.drawFood(s.food, s.x, s.y, 0.9)
       const o = this.orders.find(o => o.shop === s && o.state === 'wait')
-      if (!o) { g.fillStyle(0xffffff, 0.6).fillCircle(s.x, s.y, 20); continue }
+      this.drawFood(s.food, s.x, s.y, 1, !o)
+      if (!o) continue
       const k = o.wait / R.orders.wait
-      g.lineStyle(5, k < 0.3 ? C.red : C.green).beginPath().arc(s.x, s.y, 28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k).strokePath()
+      g.lineStyle(5, k < 0.3 ? C.red : C.green).beginPath().arc(s.x, s.y, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k).strokePath()
       const by = s.y + (s.side === 'bottom' ? 44 : -44) + Math.sin(this.t * 4) * 3
       P.circle(s.x, by, 16, C.yellow, { shine: true })
       g.fillStyle(C.ink).fillCircle(s.x, by, 5)
@@ -371,13 +371,39 @@ class CityScene extends Phaser.Scene {
     this.fx.draw(g)
   }
 
-  drawFood(food, x, y, s) {
+  // each food sits on a round white sign, so it reads at a glance
+  drawFood(food, x, y, s, dim = false) {
     const P = this.P
     const g = this.g
-    if (food === 'chicken') { P.ellipse(x - 2, y + 2, 22 * s, 18 * s, C.orange, { shadow: false, shine: true }); P.stick(x + 6 * s, y - 4 * s, x + 14 * s, y - 12 * s, 5 * s, C.white, { shadow: false }) }
-    else if (food === 'noodle') { P.circle(x, y, 13 * s, C.white, { shadow: false }); g.fillStyle(0x3a2a1e).fillCircle(x, y, 9 * s) }
-    else if (food === 'pizza') P.poly([{ x, y: y - 13 * s }, { x: x + 12 * s, y: y + 10 * s }, { x: x - 12 * s, y: y + 10 * s }], C.yellow, { shadow: false, shine: true })
-    else { P.circle(x, y, 13 * s, C.red, { shadow: false, shine: true }); g.fillStyle(C.white).fillRect(x - 7 * s, y - 2 * s, 6 * s, 4 * s).fillRect(x + 2 * s, y + 2 * s, 6 * s, 4 * s) }
+    P.circle(x, y, 24 * s, C.white, { shadow: false })
+    const u = v => v * s
+    if (food === 'chicken') {
+      // drumstick: meat at the bottom left, bone with two knobs to the top right
+      P.stick(x - u(2), y + u(2), x + u(11), y - u(11), u(6), C.white, { shadow: false })
+      P.circle(x + u(10), y - u(15), u(4.5), C.white, { shadow: false })
+      P.circle(x + u(15), y - u(10), u(4.5), C.white, { shadow: false })
+      P.ellipse(x - u(5), y + u(5), u(24), u(20), 0xd9822b, { shadow: false, shine: true })
+    } else if (food === 'noodle') {
+      // bowl of noodles with chopsticks
+      P.stick(x - u(4), y - u(4), x + u(14), y - u(20), u(3.5), C.wood, { shadow: false })
+      P.stick(x + u(1), y - u(2), x + u(18), y - u(16), u(3.5), C.wood, { shadow: false })
+      P.ellipse(x, y - u(1), u(34), u(10), 0xffd84d, { shadow: false })
+      const bowl = []
+      for (let k = 0; k <= 10; k++) { const a = Math.PI * k / 10; bowl.push({ x: x + Math.cos(a) * u(18), y: y + u(1) + Math.sin(a) * u(14) }) }
+      P.poly(bowl, C.red, { shadow: false, shine: true })
+      g.lineStyle(u(2.5), 0xe0a800)
+      for (const dx of [-8, 0, 8]) g.lineBetween(x + u(dx) - u(3), y - u(3), x + u(dx) + u(3), y + u(1))
+    } else if (food === 'pizza') {
+      // a slice pointing down: crust along the top, pepperoni on the cheese
+      P.poly([{ x: x - u(15), y: y - u(9) }, { x: x + u(15), y: y - u(9) }, { x, y: y + u(17) }], 0xffd84d, { shadow: false })
+      P.stick(x - u(16), y - u(11), x + u(16), y - u(11), u(7), 0xc9813a, { shadow: false })
+      g.fillStyle(C.red).fillCircle(x - u(5), y - u(2), u(3.5)).fillCircle(x + u(5), y - u(2), u(3.5)).fillCircle(x, y + u(7), u(3.2))
+    } else {
+      // 떡꼬치: red rice cakes on a skewer
+      P.stick(x - u(15), y + u(15), x + u(15), y - u(15), u(3.5), C.wood, { shadow: false })
+      for (const k of [-1, 0, 1]) P.ellipse(x + u(k * 8), y - u(k * 8), u(15), u(11), 0xe53935, { shadow: false, shine: true })
+    }
+    if (dim) g.fillStyle(0xffffff, 0.35).fillCircle(x, y, 24 * s)
   }
 
   drawRider(p) {
@@ -395,6 +421,6 @@ class CityScene extends Phaser.Scene {
     if (p.slot === 1) g.fillStyle(pcol(p.slot)).fillCircle(head.x, head.y, 4)
     else { const t = [0, 1, 2].map(i => ({ x: head.x + Math.cos(p.a + i * 2.094) * 5, y: head.y + Math.sin(p.a + i * 2.094) * 5 })); g.fillStyle(pcol(p.slot)).fillTriangle(t[0].x, t[0].y, t[1].x, t[1].y, t[2].x, t[2].y) }
     // carried orders stacked above
-    p.orders.forEach((o, i) => this.drawFood(o.food, p.x - 10 + i * 20, p.y - 34, 0.7))
+    p.orders.forEach((o, i) => this.drawFood(o.food, p.x + (i - (p.orders.length - 1) / 2) * 32, p.y - 40, 0.7))
   }
 }
