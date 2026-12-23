@@ -66,6 +66,7 @@ export function showResults(parent, { mode, players, headline, scoreLabel, lower
   // Ignore keys for a moment so a button mashed at the end of the match doesn't skip this screen.
   let ready = false
   setTimeout(() => { ready = true }, 1500)
-  const off = input.onPress(code => { if (ready && code === 'Enter') go() })
+  // Esc also continues, and isn't held back: nobody mashes Esc during a match
+  const off = input.onPress(code => { if (code === 'Escape' || (ready && code === 'Enter')) go() })
   return scr
 }

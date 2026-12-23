@@ -47,15 +47,20 @@ export async function runGame({ metaUrl, startMatch }) {
     if (!pause?.isOpen) match.resume()
   }
 
+  let showNow = null // during the short pause after a match ends, Esc jumps straight to the results
   function finish(result) {
     if (ended) return
     ended = true
-    setTimeout(() => {
+    const show = () => {
+      clearTimeout(timer)
+      showNow = null
       match?.destroy()
       hud?.destroy()
       view.replaceChildren()
       showResults(ui, { ...result, onContinue: goGallery })
-    }, 1800)
+    }
+    const timer = setTimeout(show, 1800)
+    showNow = show
   }
 
   pause = new Pause(ui, {
@@ -64,7 +69,9 @@ export async function runGame({ metaUrl, startMatch }) {
     onExit: goGallery
   })
   input.onPress(code => {
-    if (code === 'Escape' && match && !ended && !pause.isOpen) { match.pause(); pause.open() }
+    if (code !== 'Escape') return
+    if (ended) showNow?.()
+    else if (match && !pause.isOpen) { match.pause(); pause.open() }
   })
 
   begin()

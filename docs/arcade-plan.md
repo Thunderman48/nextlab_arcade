@@ -26,8 +26,6 @@ shared/               code every game uses
   hud.js, pause.js, upgrade-pick.js   in-game kit components
   skins.js            game art style 굵은 선 (colours and how shapes are drawn)
   fx.js               particles, hit-stop, slow motion, cached layers
-  track.js            a smooth closed race track (racing games)
-  strikes.js          Helldivers-style arrow-code strikes
 vendor/phaser.min.js  local copy of Phaser 3.90.0
 vendor/fonts/         local copies of the three kit fonts
 vendor/trystero/      local copy of Trystero, Nostr version (direct connections between computers)
@@ -90,44 +88,40 @@ Additions in the prototype (2026-12-22), to be approved by the team:
 The approved ideas in `game-options.md`. The build order is the order the user gives Claude Code.
 
 ### Prototype (2026-12-22)
-Every approved idea has a prototype. Local play only (1–2 players on one keyboard); connecting computers comes later. Titles are working titles. Design notes for each game: `concepts/<folder>.md`.
+Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (see the table), leaving 13 games. Local play only (1–2 players on one keyboard); connecting computers comes later. Titles are working titles. Design notes for each game: `concepts/<folder>.md`.
 
 | # | Idea | Folder | Players | Notes |
 | --- | --- | --- | --- | --- |
 | 1 | Upgrade Duel → **업그레이드 결투** | `upgrade-duel` | 2 | First to 5 (user, 2026-12-23); no spike trap; the loser picks an upgrade, the winner's round adds a trap. Hold fire to aim (up/down) along a shown arc, release to shoot; bullets fall in an arc, and bullets that meet cancel out, the stronger one breaking through (2026-12-23) |
-| 2 | Rescue Team HQ → **구조대 본부** | `rescue-hq` | 1–2 | 3 days; beds and bandages, two-person lifts, wet dogs, fires; thrown items hit teammates |
+| 2 | Rescue Team HQ | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 3 | Expedition Crew → **탐험선 크루** | `expedition-crew` | 1–2 | Helm, two cannons (can hit your own hull), shield, repairs; 3 seas to a kraken |
-| 4 | Guild Radio → **길드 무전** | `guild-radio` | 1–2 + radio | Needs a second monitor: `games/guild-radio/radio.html` shows the map; the tabs talk over BroadcastChannel |
-| 5 | Hold the Drill → **드릴을 지켜라** | `hold-the-drill` | 1–2 | 8 waves, arrow-code strikes, friendly fire, drop pods, shuttle escape |
-| 6 | The Group Project → **조별과제** | `group-project` | 1–2 | Stations overnight; secret selfish goals revealed at the end; 무임승차상 |
+| 4 | Guild Radio | — | — | Deleted (user, 2026-12-23); it's in the git history |
+| 5 | Hold the Drill | — | — | Deleted (user, 2026-12-23); it's in the git history |
+| 6 | The Group Project | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 7 | Last Hit Raid → **막타 레이드** | `last-hit-raid` | 1–2 | 3 bosses; the last hit takes the treasure; the health bar hides below 25% |
-| 8 | K-Drama Disaster → **K-드라마 촬영장** | `kdrama` | 1–2 | Actor and camera swap each scene; replay through the filmed frame, then the NG reel |
-| 9 | Who Am I? → **누가 나야?** | `who-am-i` | 1–2 | 4 identical runners; control shuffles every 12 s |
-| 10 | 커닝 Panic → **커닝 패닉** | `cheat-panic` | 1–2 | Teacher's two-zone sight cone, suspicion meter, paper balls |
+| 8 | K-Drama Disaster | — | — | Deleted (user, 2026-12-23); it's in the git history |
+| 9 | Who Am I? | — | — | Deleted (user, 2026-12-23); it's in the git history |
+| 10 | 커닝 Panic | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 11 | 배달 Rider Wars → **배달 라이더 워즈** | `delivery-wars` | 1–2 | One-screen city, star ratings, ram to steal orders |
-| 12 | Friendly Fire Extraction → **아군 사격 탈출작전** | `ff-extraction` | 1–2 | Steal the vault, carry it to extraction, hold out for the shuttle |
+| 12 | Friendly Fire Extraction | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 13 | One Boat, Four Oars → **한배 탄 사이** | `one-boat` | 1–2 | One river to a waterfall, about 5 minutes |
 | 14 | Tilt Island → **기우뚱 섬** | `tilt-island` | 1–2 | The island sails toward its heavy side; carry crates and the anchor |
 | 15 | Cake Run → **케이크 배달** | `cake-run` | 1–2 | Two ends of one cake board; the stack sways and drops layers |
 | 16 | Noodle Knights → **국수 기사단** | `noodle-knights` | 2 | Top-down sumo with springy giant weapons; 5 arenas |
 | 17 | Rocket Office Chairs → **로켓 의자** | `rocket-chairs` | 2 | First to 5 ring-outs (user, 2026-12-23); stronger bumper knockback, and the spray pushes the rival (user, 2026-12-23); the roof collapses after 40 s |
-| 18 | Escort the Idiot King → **바보 왕 호위대** | `idiot-king` | 1–2 | The king chases shiny things; shove, carry, throw; the worst guard is banished |
-| 19 | 병맛 Olympics → **병맛 올림픽** | `silly-olympics` | 1–2 | 5 events and a medal ceremony |
-| 20 | Dungeon Dive → **던전 다이브** | `dungeon-dive` | 1–2 | Sword combat, reward doors, 3 bosses, escape-or-deeper choice |
+| 18 | Escort the Idiot King | — | — | Deleted (user, 2026-12-23); it's in the git history |
+| 19 | 병맛 Olympics | — | — | Deleted (user, 2026-12-23); it's in the git history |
+| 20 | Dungeon Dive | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 21 | Mystery Dungeon Rescue → **구조 던전** | `rescue-dungeon` | 1–2 | Turn-based, 5 floors, the lost squirrel on the last |
 | 22 | Beat Dungeon | — | — | Deleted (user, 2026-12-23): it was remade as a versus rhythm game, then removed. It's in the git history if it's wanted again |
 | 23 | Visitor-Built Dungeon → **방문자 던전** | `visitor-dungeon` | 1–2 | Build a room (path always kept open), raid other visitors' rooms; saved on the booth PC |
 | 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 9 holes, shot cards, slimes |
 | 25 | Two-Seat Tanks → **2인승 탱크** | `two-seat-tank` | 1–2 | Co-op on one PC (see below); driver and gunner swap each stage |
-| 26 | Last Place Builds → **꼴찌의 역습** | `last-place` | 2 | Kart race; the player behind drops obstacles in front of the leader |
+| 26 | Last Place Builds | — | — | Deleted (user, 2026-12-23); it's in the git history |
 
 **Changes from the plans, to be approved by the team** (details in each concept doc):
 - **2인승 탱크** is co-op (2 players share one tank against fortresses), because 2v2 needs 4 players and there are no computer opponents. 2v2 can come with connected computers.
-- **누가 나야?** has 2 players on 4 runners; runners nobody controls stand still (no computer racers).
-- **병맛 올림픽**: the three-legged sprint needs 4 players, so it became a sack race with the same rhythm idea.
-- **K-드라마 촬영장**: with 2 players the roles are actor and camera (they swap); the boom mic, dog and truck are scripted disasters. Solo: you run the camera.
-- **조별과제**: solo has no useless computer teammates; you do the project alone with your own secret goal.
-- Solo modes that the plan gave computer opponents (Upgrade Duel, Rocket Chairs, Noodle Knights, Last Place Builds, 커닝 Panic, Who Am I?) are 2-player only, or solo for points where the game allows it.
+- Solo modes that the plan gave computer opponents (Upgrade Duel, Rocket Chairs, Noodle Knights) are 2-player only.
 
 ## Open questions
 - [ ] When is the festival?
@@ -140,5 +134,5 @@ Every approved idea has a prototype. Local play only (1–2 players on one keybo
 - [ ] Version 1 or 2 colours for the arcade screens? (The prototype uses version 1.)
 - [ ] Keep "처음부터" (restart) in the pause menu? It lets a visitor replay, against "one run per visitor".
 - [ ] Final Korean titles for the games.
-- [ ] Which games make the launch lineup, and which booth computer runs which? (길드 무전 needs a PC with two monitors.)
+- [ ] Which games make the launch lineup, and which booth computer runs which?
 - [x] Has the multiplayer connection been tried on the school network? Yes: it works (2026-12-07).

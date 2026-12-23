@@ -36,7 +36,7 @@ export function pickUpgrade(parent, { slot, name, options }) {
     let ready = false
     setTimeout(() => { ready = true }, 400)
     const off = input.onPress(code => {
-      if (!ready) return
+      if (!ready || document.querySelector('.pause')) return // keys belong to the pause menu while it's open
       if (code === k.left) { sel = (sel + 2) % 3; sfx.move(); paint() }
       else if (code === k.right) { sel = (sel + 1) % 3; sfx.move(); paint() }
       else if (code === k.action) choose(sel)
