@@ -449,8 +449,9 @@ class ChairScene extends Phaser.Scene {
     b.x += ux * overlap * (a.mass / total); b.y += uy * overlap * (a.mass / total)
     const rel = (b.vx - a.vx) * ux + (b.vy - a.vy) * uy
     if (rel >= 0) return
+    // bumper-car knockback: more than a plain elastic bounce, with a minimum shove even for slow bumps
     const e = 0.95
-    const j = (-(1 + e) * rel) / (1 / a.mass + 1 / b.mass)
+    const j = ((-(1 + e) * rel) * R.chair.bump + R.chair.bumpMin) / (1 / a.mass + 1 / b.mass)
     a.vx -= (j / a.mass) * ux; a.vy -= (j / a.mass) * uy
     b.vx += (j / b.mass) * ux; b.vy += (j / b.mass) * uy
     // remember who shoved whom: a fall soon after counts as the hitter's point

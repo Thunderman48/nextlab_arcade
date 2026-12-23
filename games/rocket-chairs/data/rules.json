@@ -15,14 +15,16 @@
     "fuelRestart": 20,
     "turnAccel": 14,
     "kick": 120,
-    "kickFuel": 6
+    "kickFuel": 6,
+    "bump": 1.7,
+    "bumpMin": 170
   },
   "spray": {
     "rate": 40,
     "speed": 430,
     "spread": 0.28,
-    "life": 0.45,
-    "push": 16
+    "life": 0.62,
+    "push": 60
   },
   "foam": {
     "radius": 20,
