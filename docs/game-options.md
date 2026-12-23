@@ -218,6 +218,8 @@ A classic grid roguelike where every step is a turn, cut down to one 5-floor res
 - **Bad:** slow for passers-by; hard to keep under 15 minutes.
 
 ### 22. Beat Dungeon (rhythm action roguelike)
+**Changed 2026-12-23 (user):** built as **비트 배틀**, a 1P-vs-2P rhythm battle with no dungeon. See `concepts/beat-battle.md`.
+
 A grid dungeon where you move and attack on the beat. One run is 3 floors, each with its own song, and a boss whose attacks follow the music. The chiptune music can be generated in code.
 
 - **Multiplayer:** 2 players on one keyboard, both on the beat.

@@ -121,13 +121,14 @@ Every approved idea has a prototype. Local play only (1–2 players on one keybo
 | 19 | 병맛 Olympics → **병맛 올림픽** | `silly-olympics` | 1–2 | 5 events and a medal ceremony |
 | 20 | Dungeon Dive → **던전 다이브** | `dungeon-dive` | 1–2 | Sword combat, reward doors, 3 bosses, escape-or-deeper choice |
 | 21 | Mystery Dungeon Rescue → **구조 던전** | `rescue-dungeon` | 1–2 | Turn-based, 5 floors, the lost squirrel on the last |
-| 22 | Beat Dungeon → **비트 던전** | `beat-dungeon` | 1–2 | Move on the beat; forgiving timing, combo for good timing; DJ boss |
+| 22 | Beat Dungeon → **비트 배틀** | `beat-battle` | 1–2 | Changed to a versus rhythm game (user, 2026-12-23): same chart for both, full gauge attacks the rival's lanes, 3 songs. Solo: score and grade |
 | 23 | Visitor-Built Dungeon → **방문자 던전** | `visitor-dungeon` | 1–2 | Build a room (path always kept open), raid other visitors' rooms; saved on the booth PC |
 | 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 9 holes, shot cards, slimes |
 | 25 | Two-Seat Tanks → **2인승 탱크** | `two-seat-tank` | 1–2 | Co-op on one PC (see below); driver and gunner swap each stage |
 | 26 | Last Place Builds → **꼴찌의 역습** | `last-place` | 2 | Kart race; the player behind drops obstacles in front of the leader |
 
 **Changes from the plans, to be approved by the team** (details in each concept doc):
+- **비트 배틀** (option #22) is a 1P-vs-2P rhythm battle instead of a rhythm roguelike; the user decided this on 2026-12-23. Folder `games/beat-battle/` (was `beat-dungeon`).
 - **2인승 탱크** is co-op (2 players share one tank against fortresses), because 2v2 needs 4 players and there are no computer opponents. 2v2 can come with connected computers.
 - **누가 나야?** has 2 players on 4 runners; runners nobody controls stand still (no computer racers).
 - **병맛 올림픽**: the three-legged sprint needs 4 players, so it became a sack race with the same rhythm idea.

@@ -1,0 +1,39 @@
+{
+  "perfect": 0.06,
+  "good": 0.13,
+  "miss": 0.18,
+  "scroll": 480,
+  "hitY": 600,
+  "leadIn": 8,
+  "points": { "perfect": 300, "good": 100 },
+  "gauge": { "perfect": 7, "good": 3, "attack": 5, "fever": 6 },
+  "attacks": [
+    { "id": "flip", "name": "뒤집기" },
+    { "id": "fog", "name": "안개" },
+    { "id": "fast", "name": "가속" },
+    { "id": "shake", "name": "흔들기" }
+  ],
+  "songs": [
+    { "name": "첫 박자", "bpm": 100, "bars": 22, "bg": "cyan", "level": 0,
+      "tracks": [
+        { "notes": "C3 - C3 - G2 - G2 - A2 - A2 - F2 - G2 -", "vol": 0.18, "type": "triangle" },
+        { "notes": "E5 - G5 - C6 - G5 - A5 - E5 - F5 - D5 -", "vol": 0.05, "len": 0.5 },
+        { "notes": "C6 - C6 - C6 - C6 - C6 - C6 - C6 - C6 -", "vol": 0.025, "len": 0.12, "type": "triangle" } ] },
+    { "name": "네온 거리", "bpm": 122, "bars": 26, "bg": "purple", "level": 1,
+      "tracks": [
+        { "notes": "A2 A3 A2 A3 F2 F3 F2 F3 C3 C4 C3 C4 G2 G3 G2 G3", "vol": 0.17, "type": "triangle" },
+        { "notes": "A4 C5 E5 - D5 - C5 - A4 - G4 - E4 - G4 -", "vol": 0.05, "len": 0.5 },
+        { "notes": "C6 - C6 - C6 - C6 - C6 - C6 - C6 - C6 -", "vol": 0.025, "len": 0.12, "type": "triangle" } ] },
+    { "name": "보스 비트", "bpm": 144, "bars": 30, "bg": "red", "level": 2,
+      "tracks": [
+        { "notes": "E2 E3 E2 E3 G2 G3 G2 G3 D2 D3 D2 D3 B1 B2 B1 B2", "vol": 0.18, "type": "triangle" },
+        { "notes": "E5 - B4 - G5 - E5 - D5 - A4 - F#5 - D5 -", "vol": 0.05, "len": 0.45 },
+        { "notes": "C6 - C6 - C6 - C6 - C6 - C6 - C6 - C6 -", "vol": 0.025, "len": 0.12, "type": "triangle" } ] }
+  ],
+  "rhythms": [
+    [[0, 1, 2, 3], [0, 2], [0, 1, 2], [0, 2, 3], [1, 2, 3]],
+    [[0, 1, 2, 3], [0, 0.5, 1, 2, 3], [0, 1, 1.5, 2, 3], [0, 1, 2, 2.5, 3], [0, 0.5, 1, 1.5, 2, 3]],
+    [[0, 0.5, 1, 2, 2.5, 3], [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5], [0, 1, 1.5, 2, 3, 3.5], [0, 0.5, 1.5, 2, 3], [0, 0.5, 1, 1.5, 2, 3, 3.5]]
+  ],
+  "doubles": [0, 0.08, 0.16]
+}

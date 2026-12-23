@@ -116,6 +116,10 @@ let musicTimer = null
 let musicStartAt = null
 let musicBpm = 120
 /** Beats (quarter notes) since the current song started, read from the audio clock; null before it starts. */
+/** Seconds between the audio clock and the speakers (so timing can be judged on what players hear). */
+export function audioLatency() {
+  return ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0
+}
 export function musicBeats() {
   if (!ctx || musicStartAt == null || ctx.state !== 'running') return null
   return (ctx.currentTime - musicStartAt) / (60 / musicBpm)
