@@ -92,7 +92,7 @@ Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (
 
 | # | Idea | Folder | Players | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Upgrade Duel → **업그레이드 결투** | `upgrade-duel` | 2 | First to 5 (user, 2026-12-23); no spike trap; the loser picks an upgrade, the winner's round adds a trap. Hold fire to aim (up/down) along a shown arc, release to shoot; bullets fall in an arc, and bullets that meet cancel out, the stronger one breaking through (2026-12-23) |
+| 1 | Upgrade Duel → **업그레이드 결투** | `upgrade-duel` | 2 | First to 5 (user, 2026-12-23); no spike trap; each player picks an upgrade before the first round, and 거대 총알 makes 폭발탄 blasts bigger (2026-12-23); the loser picks an upgrade, the winner's round adds a trap. Hold fire to aim (up/down) along a shown arc, release to shoot; bullets fall in an arc, and bullets that meet cancel out, the stronger one breaking through (2026-12-23) |
 | 2 | Rescue Team HQ | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 3 | Expedition Crew | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 4 | Guild Radio | — | — | Deleted (user, 2026-12-23); it's in the git history |

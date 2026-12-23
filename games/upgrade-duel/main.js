@@ -64,6 +64,8 @@ class DuelScene extends Phaser.Scene {
       this.labels[p.slot] = this.add.text(0, 0, `${p.slot}P`, worldText(S, S.c[`p${p.slot}`], 20)).setOrigin(0.5).setDepth(40)
     }
     this.startRound()
+    // before the first round, each player picks one upgrade (1P, then 2P)
+    this.openingPicks = true
   }
 
   lv(slot, id) { return this.level[slot][id] || 0 }
@@ -108,6 +110,7 @@ class DuelScene extends Phaser.Scene {
   // ---------- update ----------
   update(_, deltaMs) {
     const real = Math.min(0.05, deltaMs / 1000)
+    if (this.openingPicks && !this.ctl.paused) { this.openingPicks = false; this.openingPick() }
     if (this.ctl.paused || this.picking) { this.render(); input.flush(); return }
     const dt = this.fx.time(real)
     this.t += dt
@@ -243,7 +246,7 @@ class DuelScene extends Phaser.Scene {
       const a = base + (i - (n - 1) / 2) * 0.12
       this.bullets.push({
         from: p, x: m.x, y: m.y, vx: Math.cos(a) * m.speed, vy: Math.sin(a) * m.speed, r, strength,
-        grav: this.bulletGravity(p), bounces: 2 * this.lv(p, 'bounce'), homing: this.lv(p, 'homing'), boom: this.lv(p, 'boom'), life: B.life, trail: []
+        grav: this.bulletGravity(p), bounces: 2 * this.lv(p, 'bounce'), homing: this.lv(p, 'homing'), boom: this.lv(p, 'boom'), giant: this.lv(p, 'giant'), charged: power >= 1, life: B.life, trail: []
       })
     }
     // recoil (a full charge kicks harder) and muzzle flash
@@ -355,11 +358,14 @@ class DuelScene extends Phaser.Scene {
   }
 
   explode(b) {
-    const radius = 50 + 30 * b.boom
-    this.fx.ring(b.x, b.y, { color: C.accent, r0: 10, r1: radius, width: 14, life: 0.3 })
-    this.fx.burst(b.x, b.y, { n: 18, color: [C.accent, C.danger, C.white], speed: [100, 380], size: [5, 10] })
+    // giant bullets (and full charges) blow up bigger
+    const big = 1 + 0.45 * (b.giant || 0) + (b.charged ? 0.2 : 0)
+    const radius = (50 + 30 * b.boom) * big
+    this.fx.ring(b.x, b.y, { color: C.accent, r0: 10, r1: radius, width: 14 * Math.sqrt(big), life: 0.3 + 0.08 * (big - 1) })
+    if (big > 1.3) this.fx.ring(b.x, b.y, { color: C.white, r0: 6, r1: radius * 0.6, width: 10, life: 0.25 })
+    this.fx.burst(b.x, b.y, { n: Math.round(18 * big), color: [C.accent, C.danger, C.white], speed: [100, 380 * big], size: [5, 10 * Math.sqrt(big)] })
     sfx.boom()
-    this.fx.shake(180, 0.012)
+    this.fx.shake(180 + 80 * (big - 1), Math.min(0.03, 0.012 * big))
     for (const f of this.fighters) {
       if (f.dead) continue
       const cx = Phaser.Math.Clamp(b.x, f.x, f.x + f.w), cy = Phaser.Math.Clamp(b.y, f.y, f.y + f.h)
@@ -440,10 +446,7 @@ class DuelScene extends Phaser.Scene {
     this.nextIn = 1.5
   }
 
-  async doPick() {
-    const slot = this.loserPick
-    this.loserPick = null
-    this.picking = true
+  async pickFor(slot) {
     const pool = R.upgrades.filter(u => this.lv(slot, u.id) < u.max)
     const options = Phaser.Utils.Array.Shuffle([...pool]).slice(0, 3)
     const i = await pickUpgrade(this.ui, {
@@ -452,6 +455,23 @@ class DuelScene extends Phaser.Scene {
     })
     const up = options[i]
     this.level[slot][up.id] = this.lv(slot, up.id) + 1
+  }
+
+  async openingPick() {
+    this.picking = true
+    for (const p of this.players) await this.pickFor(p.slot)
+    this.picking = false
+    this.fx.clear()
+    // set the first round up again so its upgrades (a shield) apply
+    this.round = 0
+    this.startRound()
+  }
+
+  async doPick() {
+    const slot = this.loserPick
+    this.loserPick = null
+    this.picking = true
+    await this.pickFor(slot)
     this.picking = false
     this.fx.clear()
     this.startRound()
