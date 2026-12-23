@@ -88,7 +88,7 @@ Additions in the prototype (2026-12-22), to be approved by the team:
 The approved ideas in `game-options.md`. The build order is the order the user gives Claude Code.
 
 ### Prototype (2026-12-22)
-Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (see the table), leaving 13 games; later that day 4 more went, leaving 9. Local play only (1–2 players on one keyboard); connecting computers comes later. Titles are working titles. Design notes for each game: `concepts/<folder>.md`.
+Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (see the table), leaving 13 games; later that day 5 more went, leaving 8. Local play only (1–2 players on one keyboard); connecting computers comes later. Titles are working titles. Design notes for each game: `concepts/<folder>.md`.
 
 | # | Idea | Folder | Players | Notes |
 | --- | --- | --- | --- | --- |
@@ -98,7 +98,7 @@ Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (
 | 4 | Guild Radio | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 5 | Hold the Drill | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 6 | The Group Project | — | — | Deleted (user, 2026-12-23); it's in the git history |
-| 7 | Last Hit Raid → **막타 레이드** | `last-hit-raid` | 1–2 | 3 bosses (HP halved); only the last hit scores, a tie brings a deciding boss; the health bar hides below 25% (2026-12-23) |
+| 7 | Last Hit Raid | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 8 | K-Drama Disaster | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 9 | Who Am I? | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 10 | 커닝 Panic | — | — | Deleted (user, 2026-12-23); it's in the git history |

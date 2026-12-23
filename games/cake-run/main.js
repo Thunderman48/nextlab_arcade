@@ -101,7 +101,7 @@ class CakeScene extends Phaser.Scene {
       tent(gx + R.gate.gap / 2, y - 55, HALF - gx - R.gate.gap / 2)
     }
     let y = -500
-    const H = { crowd: 600, gate: 520, spikes: 720, carts: 720, kids: 560, mix: 900 }
+    const H = { crowd: 600, gate: 520, spikes: 820, carts: 720, kids: 560, mix: 900 }
     for (const id of R.course) {
       const h = H[id]
       if (id === 'crowd') {
@@ -113,7 +113,8 @@ class CakeScene extends Phaser.Scene {
         person(y - 60, 100)
         gate(y - h / 2)
       } else if (id === 'spikes') {
-        spikeRow(y - 170, 0); spikeRow(y - 380, 1); spikeRow(y - 590, 2)
+        // rows far enough apart that the cake can stop and wait safely between them
+        spikeRow(y - 200, 0); spikeRow(y - 620, 1)
       } else if (id === 'carts') {
         cartLane(y - 180, 1); cartLane(y - 380, -1); cartLane(y - 580, 1)
       } else if (id === 'kids') {
