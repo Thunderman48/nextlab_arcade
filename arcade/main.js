@@ -3,7 +3,7 @@ import { fitStage, fontsReady } from '../shared/stage.js'
 import { h, button, keycap, people, minutesEl } from '../shared/ui.js'
 import { input, menuKey } from '../shared/input.js'
 import { sfx } from '../shared/sfx.js'
-import { boardElement } from '../shared/leaderboard.js'
+import { boardElement, BOARD_KEYS } from '../shared/leaderboard.js'
 import { askNickname } from '../shared/nickname.js'
 import { clearPlayers, setPlayer, getName } from '../shared/session.js'
 import { watchIdle } from '../shared/idle.js'
@@ -130,7 +130,7 @@ function galleryScreen() {
 
 // Scores saved by a game in another tab of this browser show up on the start screen at once.
 addEventListener('storage', e => {
-  if (e.key !== 'nextlab.leaderboard.v1') return
+  if (!BOARD_KEYS.includes(e.key)) return
   stage.querySelector('.start .board')?.replaceWith(boardElement())
 })
 

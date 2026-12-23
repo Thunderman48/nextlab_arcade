@@ -24,7 +24,8 @@ shared/               code every game uses
   ready.js            getting-ready screen (arcade screen 4)
   nickname.js         nickname pop-up (arcade screen 2)
   results.js          results screen (arcade screen 5)
-  leaderboard.js      total points per nickname (localStorage for now)
+  leaderboard.js      total points per nickname (Supabase, with a localStorage queue for offline)
+  cloud.js, cloud-config.js   the Supabase REST client and the project's URL and key
   hud.js, pause.js, upgrade-pick.js   in-game kit components
   skins.js            game art style 굵은 선 (colours and how shapes are drawn)
   fx.js               particles, hit-stop, slow motion, cached layers
@@ -86,7 +87,10 @@ Additions in the prototype (2026-12-22), to be approved by the team:
 
 ## Leaderboards
 - Cloud leaderboards: yes. Every booth computer (and anyone at home) shares the same rankings.
-- The service is not chosen yet (Supabase was suggested). Scores are saved on the computer when the internet is down.
+- **Service: Supabase (chosen 2026-12-23, user).** The arcade talks to it over its REST API with plain `fetch` (`shared/cloud.js`), so no library is loaded from a CDN.
+- **Setup (once):** create a free Supabase project, run `tools/supabase/setup.sql` in its SQL Editor, then put the Project URL and the publishable (anon) key in `shared/cloud-config.js`. Until then each computer keeps its own board.
+- The database keeps one row per finished game (nickname, points, game). The board is the total per nickname. The public key can only add and read scores; changing or deleting them is done from the dashboard (`truncate public.scores;` wipes the board).
+- Offline: scores are always saved on the computer first and queued; the queue is sent when the internet comes back (checked every 30 s and on reconnect). The board shows the last cloud board plus anything still queued.
 
 ## Game lineup
 The approved ideas in `game-options.md`. The build order is the order the user gives Claude Code.
@@ -137,7 +141,7 @@ Every approved idea has a prototype. Local play only (1–2 players on one keybo
 - [ ] How many computers and monitors will the booth have?
 - [ ] How many games should the arcade launch with?
 - [ ] Which relay server is the backup: Photon or Cloudflare?
-- [ ] Which service runs the cloud leaderboards?
+- [x] Which service runs the cloud leaderboards? Supabase (2026-12-23). The project still has to be created and its keys put in `shared/cloud-config.js`.
 - [x] Which art style for the games? 굵은 선, after JindoBlu's "2 Player Games" (2026-12-22).
 - [ ] Version 1 or 2 colours for the arcade screens? (The prototype uses version 1.)
 - [ ] Keep "처음부터" (restart) in the pause menu? It lets a visitor replay, against "one run per visitor".
