@@ -26,9 +26,9 @@ runGame({
   startMatch({ view, players, hud, onEnd }) {
     hud.versus(players)
     hud.keyHints([
-      { slot: 1, items: [{ keys: ['A', 'D'], label: '이동' }, { keys: ['W'], label: '점프' }, { keys: ['E'], label: '쏘기' }] },
-      { slot: 2, items: [{ keys: ['←', '→'], label: '이동' }, { keys: ['↑'], label: '점프' }, { keys: ['.'], label: '쏘기' }] }
-    ])
+      { slot: 1, items: [{ keys: ['A', 'D'], label: '이동' }, { keys: ['W'], label: '점프' }, { keys: ['E'], label: '꾹 조준' }, { keys: ['W', 'S'], label: '각도' }] },
+      { slot: 2, items: [{ keys: ['←', '→'], label: '이동' }, { keys: ['↑'], label: '점프' }, { keys: ['.'], label: '꾹 조준' }, { keys: ['↑', '↓'], label: '각도' }] }
+    ], 15000)
     const scene = new DuelScene(players, hud, view.parentElement.querySelector('.layer.ui'), onEnd)
     const g = phaserGame(view, scene, { backgroundColor: S.c.sky[0] })
     music(SONG)
@@ -90,7 +90,8 @@ class DuelScene extends Phaser.Scene {
       x: this.arena.spawn[i][0] - P.w / 2, y: this.arena.spawn[i][1] - P.h - (this.intro ? 160 : 0), w: P.w, h: P.h,
       vx: 0, vy: 0, face: i === 0 ? 1 : -1, onGround: false, air: 0,
       coyote: 0, buffer: 0, cool: 0, shield: this.lv(p.slot, 'shield'), dead: false,
-      flash: 0, safe: this.intro ? P.spawnSafe : 0, sx: 1, sy: 1, walk: 0, kick: 0
+      flash: 0, safe: this.intro ? P.spawnSafe : 0, sx: 1, sy: 1, walk: 0, kick: 0,
+      aim: R.aim.default, charging: false, chargeT: 0
     }))
     this.drawArena()
     this.hud.setClock(clockText(R.roundSeconds))
@@ -160,7 +161,7 @@ class DuelScene extends Phaser.Scene {
     f.sx = approach(f.sx, 1, 12, dt)
     f.sy = approach(f.sy, 1, 12, dt)
         const speed = P.speed * (1 + 0.22 * this.lv(p, 'legs'))
-    const dir = live ? (input.isDown(p, 'right') ? 1 : 0) - (input.isDown(p, 'left') ? 1 : 0) : 0
+    const dir = live ? input.axis(p, 'left', 'right') : 0
     if (dir) f.face = dir
     // accelerate toward the target speed; stop quickly on the ground, drift a little in the air
     const target = dir * speed
@@ -171,7 +172,16 @@ class DuelScene extends Phaser.Scene {
     f.vx = next + this.wind
     // jumping: coyote time after leaving a ledge, and a buffered press just before landing
     if (f.onGround) { f.coyote = P.coyote; f.air = this.lv(p, 'double') } else f.coyote -= dt
-    if (live && input.wasPressed(p, 'up')) f.buffer = P.buffer
+    // hold the fire key to aim (up/down change the angle), let go to fire; the longer the hold, the stronger
+    if (live && input.isDown(p, 'action') && (f.charging || f.cool <= 0)) {
+      if (!f.charging) { f.charging = true; f.chargeT = 0 }
+      f.chargeT += dt
+      f.aim = Phaser.Math.Clamp(f.aim + input.axis(p, 'up', 'down') * R.aim.speed * dt, R.aim.min, R.aim.max)
+    } else if (f.charging) {
+      f.charging = false
+      if (live) this.shoot(f, Math.max(R.bullet.tapPower, Math.min(1, f.chargeT / R.bullet.chargeTime)))
+    }
+    if (live && !f.charging && input.wasPressed(p, 'up')) f.buffer = P.buffer
     else f.buffer -= dt
     if (f.buffer > 0 && (f.coyote > 0 || f.air > 0)) {
       if (f.coyote > 0) f.coyote = 0
@@ -185,7 +195,6 @@ class DuelScene extends Phaser.Scene {
     }
     // short hop when the key is let go early
     if (f.vy < 0 && !input.isDown(p, 'up')) f.vy *= Math.pow(P.jumpCut, dt * 20)
-    if (live && input.isDown(p, 'action') && f.cool <= 0) this.shoot(f)
     const g = this.gravity * (f.vy > 0 ? P.fallMult : 1)
     f.vy = Math.min(f.vy + g * dt, P.maxFall)
     f.x += f.vx * dt
@@ -217,27 +226,61 @@ class DuelScene extends Phaser.Scene {
     this.fx.burst(f.x + f.w / 2, f.y + f.h, { n: Math.round(n), color: C.white, angle: -Math.PI / 2, spread: Math.PI, speed: [40, 140], size: [4, 8], life: [0.25, 0.45], alpha: 0.8 })
   }
 
-  shoot(f) {
+  // where a fighter's shot starts and how fast it goes
+  muzzle(f, power) {
+    const p = f.slot
+    const B = R.bullet
+    const speed = (B.speedMin + (B.speedMax - B.speedMin) * power) * Math.pow(0.8, this.lv(p, 'giant')) * (1 + 0.25 * this.lv(p, 'fast'))
+    const dx = Math.cos(f.aim) * f.face, dy = Math.sin(f.aim)
+    const cx = f.x + f.w / 2, cy = f.y + f.h * 0.45
+    return { x: cx + dx * (f.w / 2 + 22), y: cy + dy * (f.w / 2 + 22), dx, dy, speed }
+  }
+
+  shoot(f, power) {
     const p = f.slot
     const B = R.bullet
     f.cool = R.player.cooldown * Math.pow(0.72, this.lv(p, 'rapid'))
     const n = 1 + 2 * this.lv(p, 'spread')
-    const speed = B.speed * Math.pow(0.75, this.lv(p, 'giant')) * (1 + 0.3 * this.lv(p, 'fast'))
-    const r = B.radius * (1 + 0.8 * this.lv(p, 'giant'))
-    const mx = f.x + f.w / 2 + f.face * (f.w / 2 + 16), my = f.y + f.h * 0.5
+    const m = this.muzzle(f, power)
+    const r = B.radius * (1 + 0.7 * this.lv(p, 'giant')) * (power >= 1 ? 1.25 : 1)
+    // strength decides who wins when bullets meet: bigger and fully charged shots break through
+    const strength = 1 + this.lv(p, 'giant') + (power >= 1 ? 1 : 0)
+    const base = Math.atan2(m.dy, m.dx)
     for (let i = 0; i < n; i++) {
-      const a = (i - (n - 1) / 2) * 0.12
+      const a = base + (i - (n - 1) / 2) * 0.12
       this.bullets.push({
-        from: p, x: mx + f.face * r, y: my, vx: Math.cos(a) * speed * f.face, vy: Math.sin(a) * speed, r,
-        bounces: 2 * this.lv(p, 'bounce'), homing: this.lv(p, 'homing'), boom: this.lv(p, 'boom'), life: B.life, trail: []
+        from: p, x: m.x, y: m.y, vx: Math.cos(a) * m.speed, vy: Math.sin(a) * m.speed, r, strength,
+        grav: this.bulletGravity(p), bounces: 2 * this.lv(p, 'bounce'), homing: this.lv(p, 'homing'), boom: this.lv(p, 'boom'), life: B.life, trail: []
       })
     }
-    // recoil and muzzle flash
-    f.vx -= f.face * R.player.recoil
+    // recoil (a full charge kicks harder) and muzzle flash
+    f.vx -= m.dx * R.player.recoil * (1 + power)
+    if (!f.onGround) f.vy -= m.dy * R.player.recoil * power
     f.kick = 1
     f.sx = 1.12; f.sy = 0.9
-    this.fx.burst(mx + f.face * 6, my, { n: 5, color: [C.accent, C.white], angle: f.face > 0 ? 0 : Math.PI, spread: 1.2, speed: [120, 260], size: [3, 6], life: [0.1, 0.2] })
+    this.fx.burst(m.x, m.y, { n: 4 + Math.round(power * 6), color: [C.accent, C.white], angle: base, spread: 1.2, speed: [120, 260], size: [3, 6], life: [0.1, 0.2] })
+    if (power >= 1) this.fx.shake(60, 0.004)
     sfx.shoot()
+  }
+
+  bulletGravity(p) { return R.bullet.gravity * (this.gravity / R.player.gravity) * Math.pow(0.6, this.lv(p, 'fast')) }
+
+  // the dotted arc shown while aiming: the same physics as a real shot, until it hits something
+  preview(f) {
+    const power = Math.max(R.bullet.tapPower, Math.min(1, f.chargeT / R.bullet.chargeTime))
+    const m = this.muzzle(f, power)
+    let x = m.x, y = m.y, vx = m.dx * m.speed, vy = m.dy * m.speed
+    const grav = this.bulletGravity(f.slot)
+    const pts = []
+    const step = 1 / 60
+    for (let t = 0; t < R.aim.preview; t += step) {
+      vx += this.wind * 0.8 * step
+      vy += grav * step
+      x += vx * step; y += vy * step
+      if (this.solidsNow().some(o => x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h)) break
+      pts.push({ x, y })
+    }
+    return { pts, power }
   }
 
   updateBullets(dt) {
@@ -256,6 +299,7 @@ class DuelScene extends Phaser.Scene {
         }
       }
       b.vx += this.wind * 0.8 * dt
+      b.vy += b.grav * dt
       // small steps so fast bullets don't skip through thin platforms
       const steps = Math.ceil((Math.hypot(b.vx, b.vy) * dt) / 8)
       const box = () => ({ x: b.x - b.r, y: b.y - b.r, w: b.r * 2, h: b.r * 2 })
@@ -274,9 +318,34 @@ class DuelScene extends Phaser.Scene {
           }
         }
       }
-      if (b.x < -60 || b.x > 1340 || b.y > 780 || b.y < -120) b.life = 0
+      if (b.x < -60 || b.x > 1340 || b.y > 780 || b.y < -600) b.life = 0
     }
+    this.intercept()
     this.bullets = this.bullets.filter(b => b.life > 0)
+  }
+
+  // bullets from the two players that meet cancel out; the stronger one breaks through, a bit weaker
+  intercept() {
+    const bs = this.bullets
+    for (let i = 0; i < bs.length; i++) {
+      const a = bs[i]
+      if (a.life <= 0) continue
+      for (let j = i + 1; j < bs.length; j++) {
+        const b = bs[j]
+        if (b.life <= 0 || b.from === a.from) continue
+        if (Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r + 2) continue
+        const m = Math.min(a.strength, b.strength)
+        a.strength -= m; b.strength -= m
+        const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2
+        this.fx.burst(x, y, { n: 12, color: [playerColor(a.from), playerColor(b.from), C.white], shape: 'tri', speed: [120, 320], size: [3, 7], life: [0.15, 0.35] })
+        this.fx.ring(x, y, { color: C.white, r0: 6, r1: 34, width: 5, life: 0.2 })
+        sfx.bump()
+        for (const o of [a, b]) {
+          if (o.strength <= 0) { o.life = 0; if (o.boom) this.explode(o) } else { o.r *= 0.8; o.vx *= 0.85; o.vy *= 0.85 }
+        }
+        if (a.life <= 0) break
+      }
+    }
   }
 
   bounce(b, axis) {
@@ -443,9 +512,18 @@ class DuelScene extends Phaser.Scene {
     const by = footY - 6 - bodyH / 2
     if (f.slot === 1) P.ellipse(cx, by, bodyW, bodyH, col, { depth: 0, shine: true })
     else P.poly([{ x: cx, y: by - bodyH * 0.62 }, { x: cx + bodyW * 0.6, y: by + bodyH / 2 }, { x: cx - bodyW * 0.6, y: by + bodyH / 2 }], col, { depth: 0, shine: true })
-    // gun, pulled back by recoil
-    const gx = cx + f.face * (14 - f.kick * 7), gy = by + 6
-    P.stick(gx, gy, gx + f.face * 26, gy, 11, C.ink, { shadow: false, outline: false })
+    // gun, pointing where it aims and pulled back by recoil
+    const dx = Math.cos(f.aim) * f.face, dy = Math.sin(f.aim)
+    const gx = cx + dx * (10 - f.kick * 7), gy = by + 4 + dy * (10 - f.kick * 7)
+    P.stick(gx, gy, gx + dx * 28, gy + dy * 28, 11, C.ink, { shadow: false, outline: false })
+    if (f.charging) {
+      // the shot's path, and how charged it is
+      const { pts, power } = this.preview(f)
+      const col = power >= 1 ? C.accent : C.white
+      pts.forEach((q, i) => { if (i % 3 === 0) { const r = 6 - i / pts.length * 2.5; g.fillStyle(C.ink).fillCircle(q.x, q.y, r + 2); g.fillStyle(col).fillCircle(q.x, q.y, r) } })
+      g.lineStyle(6, C.ink, 0.35).beginPath().arc(cx, by, 36, -Math.PI / 2, Math.PI * 1.5).strokePath()
+      g.lineStyle(6, col).beginPath().arc(cx, by, 36, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * power).strokePath()
+    }
     if (f.shield > 0) g.lineStyle(4, C.waterLight, 0.8 + Math.sin(this.t * 6) * 0.2).strokeCircle(cx, by, 42)
     if (f.flash > 0) g.lineStyle(8, C.white, f.flash * 2).strokeCircle(cx, by, 50)
   }

@@ -17,6 +17,7 @@ export const label = code => LABELS[code] || code
 const BLOCK = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash', 'Quote', 'Period', 'Tab', 'Backspace'])
 
 const held = new Set()
+const downAt = {} // when each held key went down, so the newest of two opposite keys wins
 const pressed = new Set()
 const listeners = new Set()
 
@@ -27,11 +28,13 @@ addEventListener('keydown', e => {
   if (BLOCK.has(e.code)) e.preventDefault()
   if (e.repeat) return
   held.add(e.code)
+  downAt[e.code] = performance.now()
   pressed.add(e.code)
   for (const fn of [...listeners]) fn(e.code, e)
 })
 addEventListener('keyup', e => { held.delete(e.code) })
 addEventListener('blur', () => held.clear())
+document.addEventListener('visibilitychange', () => { if (document.hidden) held.clear() })
 
 export const input = {
   /** Is this player's action key held? action: up|down|left|right|action|special */
@@ -39,6 +42,14 @@ export const input = {
   /** Was it pressed since the last flush()? */
   wasPressed: (player, action) => pressed.has(KEYS[player][action]),
   codeDown: code => held.has(code),
+  /** -1, 0 or 1 from two opposite actions. When both are held, the one pressed last wins, so a key
+   *  whose release got lost (it happens with some keyboards and the 한글 input mode) can't freeze a player. */
+  axis(player, neg, pos) {
+    const a = KEYS[player][neg], b = KEYS[player][pos]
+    const na = held.has(a), pb = held.has(b)
+    if (na && pb) return (downAt[b] || 0) > (downAt[a] || 0) ? 1 : -1
+    return pb ? 1 : na ? -1 : 0
+  },
   codePressed: code => pressed.has(code),
   /** Call once at the end of each game frame. */
   flush: () => pressed.clear(),

@@ -53,6 +53,7 @@ Scores are recorded automatically; there is no separate score-entry screen. Desi
 
 Additions in the prototype (2026-12-22), to be approved by the team:
 - Getting ready asks player 2's nickname when they join (`.` key), and player 2 can leave with `/`.
+- Esc on a game's getting-ready screen goes back to the game gallery (with that game selected), not the start screen (user, 2026-12-23).
 - The game gallery has a back button (Esc). With more than 8 games it has pages; left/right at the edge of the grid turn the page.
 - Screen text is Korean: "순위" instead of LEADERBOARD.
 - The leaderboard always shows this run's players, with their real rank, even below the top 8; a player who scored 0 is listed too.
@@ -95,7 +96,7 @@ Every approved idea has a prototype. Local play only (1–2 players on one keybo
 
 | # | Idea | Folder | Players | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Upgrade Duel → **업그레이드 결투** | `upgrade-duel` | 2 | First to 10; the loser picks an upgrade, the winner's round adds a trap |
+| 1 | Upgrade Duel → **업그레이드 결투** | `upgrade-duel` | 2 | First to 10; the loser picks an upgrade, the winner's round adds a trap. Hold fire to aim (up/down) along a shown arc, release to shoot; bullets fall in an arc, and bullets that meet cancel out, the stronger one breaking through (2026-12-23) |
 | 2 | Rescue Team HQ → **구조대 본부** | `rescue-hq` | 1–2 | 3 days; beds and bandages, two-person lifts, wet dogs, fires; thrown items hit teammates |
 | 3 | Expedition Crew → **탐험선 크루** | `expedition-crew` | 1–2 | Helm, two cannons (can hit your own hull), shield, repairs; 3 seas to a kraken |
 | 4 | Guild Radio → **길드 무전** | `guild-radio` | 1–2 + radio | Needs a second monitor: `games/guild-radio/radio.html` shows the map; the tabs talk over BroadcastChannel |

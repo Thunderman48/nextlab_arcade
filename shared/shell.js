@@ -27,7 +27,10 @@ export async function runGame({ metaUrl, startMatch }) {
   const ui = h('div', { class: 'layer ui' })
   stage.append(view, ui)
 
-  const players = await showReady(ui, meta, { onBack: goArcade })
+  // back from the getting-ready screen: the game gallery, with this game selected (the players stay signed in)
+  const slug = location.pathname.split('/').filter(Boolean).at(-1)
+  const toGallery = () => { stopMusic(); location.href = `${ARCADE_URL}#gallery=${slug}` }
+  const players = await showReady(ui, meta, { onBack: toGallery })
 
   let match = null
   let hud = null

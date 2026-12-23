@@ -5,7 +5,7 @@ import { input, menuKey } from '../shared/input.js'
 import { sfx } from '../shared/sfx.js'
 import { boardElement } from '../shared/leaderboard.js'
 import { askNickname } from '../shared/nickname.js'
-import { clearPlayers, setPlayer } from '../shared/session.js'
+import { clearPlayers, setPlayer, getName } from '../shared/session.js'
 import { watchIdle } from '../shared/idle.js'
 import { local } from '../shared/storage.js'
 
@@ -133,7 +133,13 @@ async function boot() {
   const [slugs] = await Promise.all([fetch('games.json').then(r => r.json()), fontsReady()])
   games = (await Promise.all(slugs.map(slug => fetch(`games/${slug}/data/game.json`).then(r => r.json()).then(m => ({ ...m, slug })).catch(() => null)))).filter(Boolean)
   // Coming back from a game ends that visitor's turn: the next visitor starts at the start screen.
-  startScreen()
+  // Backing out of a game's getting-ready screen (#gallery=<slug>) returns to the gallery instead.
+  const back = /^#gallery=([\w-]+)$/.exec(location.hash)
+  history.replaceState(null, '', location.pathname)
+  if (back && getName(1)) {
+    selected = Math.max(0, [...games].sort(SORTS[sortIndex].fn).findIndex(g => g.slug === back[1]))
+    galleryScreen()
+  } else startScreen()
   watchIdle(() => { if (!stage.querySelector('.start') || stage.querySelector('.dim')) startScreen() })
 }
 boot()

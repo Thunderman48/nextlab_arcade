@@ -22,9 +22,13 @@
     "spawnSafe": 0.8
   },
   "bullet": {
-    "speed": 720,
-    "radius": 6,
-    "life": 2.2
+    "speedMin": 560,
+    "speedMax": 980,
+    "gravity": 420,
+    "radius": 7,
+    "life": 2.6,
+    "chargeTime": 0.6,
+    "tapPower": 0.45
   },
   "upgrades": [
     {
@@ -48,7 +52,7 @@
     {
       "id": "giant",
       "name": "거대 총알",
-      "desc": "크지만 느려요",
+      "desc": "크고 세서 총알을 뚫어요",
       "max": 3
     },
     {
@@ -60,7 +64,7 @@
     {
       "id": "rapid",
       "name": "연사",
-      "desc": "더 빨리 쏴요",
+      "desc": "장전이 빨라요",
       "max": 3
     },
     {
@@ -90,7 +94,7 @@
     {
       "id": "fast",
       "name": "빠른 총알",
-      "desc": "총알 속도 증가",
+      "desc": "빠르고 덜 휘어요",
       "max": 3
     }
   ],
@@ -393,5 +397,12 @@
         ]
       ]
     }
-  ]
+  ],
+  "aim": {
+    "default": -0.12,
+    "min": -1.25,
+    "max": 0.7,
+    "speed": 2.4,
+    "preview": 0.85
+  }
 }
