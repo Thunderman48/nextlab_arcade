@@ -150,7 +150,10 @@ class VisitorScene extends Phaser.Scene {
 
   finishBuild() {
     const rooms = local.get(KEY, [])
-    this.myRoom = { by: this.players.map(p => p.name).join(' · '), grid: this.grid.map(row => row.join('')), clears: 0, fails: 0, at: Date.now() }
+    // rooms are numbered in the order visitors built them
+    const no = local.get('nextlab.visitorRoomNo', 0) + 1
+    local.set('nextlab.visitorRoomNo', no)
+    this.myRoom = { by: `방 ${no}`, grid: this.grid.map(row => row.join('')), clears: 0, fails: 0, at: Date.now() }
     rooms.unshift(this.myRoom)
     local.set(KEY, rooms.slice(0, 60))
     sfx.win()

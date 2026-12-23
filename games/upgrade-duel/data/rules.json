@@ -1,5 +1,5 @@
 {
-  "winScore": 10,
+  "winScore": 5,
   "roundSeconds": 45,
   "pointsPerScore": 100,
   "player": {
@@ -99,10 +99,6 @@
     }
   ],
   "hazards": [
-    {
-      "id": "spikes",
-      "name": "가시 바닥"
-    },
     {
       "id": "lowgrav",
       "name": "저중력"

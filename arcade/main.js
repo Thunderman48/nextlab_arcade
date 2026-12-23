@@ -1,11 +1,8 @@
-// Arcade page: 1 start → 2 nickname → 3 game gallery → (game page: 4 ready, play, 5 results).
+// Arcade page: 1 start → 3 game gallery → (game page: 4 ready, play, 5 results) → back to the gallery.
 import { fitStage, fontsReady } from '../shared/stage.js'
 import { h, button, keycap, people, minutesEl } from '../shared/ui.js'
 import { input, menuKey } from '../shared/input.js'
 import { sfx } from '../shared/sfx.js'
-import { boardElement, BOARD_KEYS } from '../shared/leaderboard.js'
-import { askNickname } from '../shared/nickname.js'
-import { clearPlayers, setPlayer, getName } from '../shared/session.js'
 import { watchIdle } from '../shared/idle.js'
 import { local } from '../shared/storage.js'
 
@@ -20,25 +17,13 @@ function show(el, keys) {
 
 // ---------- 1 · start ----------
 function startScreen() {
-  clearPlayers()
-  let busy = false
-  const play = async () => {
-    if (busy) return
-    busy = true
-    sfx.select()
-    const name = await askNickname(stage, 1)
-    busy = false
-    if (!name) return
-    setPlayer(1, name)
-    galleryScreen()
-  }
+  const play = () => { sfx.select(); galleryScreen() }
   show(h('div', { class: 'screen start' },
     h('div', { class: 'slab stripe1' }), h('div', { class: 'slab stripe2' }),
     h('div', { class: 'hero' },
       h('h1', { class: 'slab bh' }, '넥스트랩 오락실'),
-      button('시작', 'Enter', 'primary', play)),
-    boardElement()),
-  code => { if (!busy && (code === 'Enter' || menuKey(code) === 'ok')) play() })
+      button('시작', 'Enter', 'primary', play))),
+  code => { if (code === 'Enter' || menuKey(code) === 'ok') play() })
 }
 
 // ---------- 3 · game gallery ----------
@@ -128,21 +113,15 @@ function galleryScreen() {
   })
 }
 
-// Scores saved by a game in another tab of this browser show up on the start screen at once.
-addEventListener('storage', e => {
-  if (!BOARD_KEYS.includes(e.key)) return
-  stage.querySelector('.start .board')?.replaceWith(boardElement())
-})
-
 // ---------- boot ----------
 async function boot() {
   const [slugs] = await Promise.all([fetch('games.json').then(r => r.json()), fontsReady()])
   games = (await Promise.all(slugs.map(slug => fetch(`games/${slug}/data/game.json`).then(r => r.json()).then(m => ({ ...m, slug })).catch(() => null)))).filter(Boolean)
-  // Coming back from a game ends that visitor's turn: the next visitor starts at the start screen.
-  // Backing out of a game's getting-ready screen (#gallery=<slug>) returns to the gallery instead.
+  // Leaving a game (results, the pause menu, or 뒤로 on its getting-ready screen) comes back here as
+  // #gallery=<slug>: the gallery, with that game selected. Otherwise the start screen.
   const back = /^#gallery=([\w-]+)$/.exec(location.hash)
   history.replaceState(null, '', location.pathname)
-  if (back && getName(1)) {
+  if (back) {
     selected = Math.max(0, [...games].sort(SORTS[sortIndex].fn).findIndex(g => g.slug === back[1]))
     galleryScreen()
   } else startScreen()

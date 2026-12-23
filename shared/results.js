@@ -2,10 +2,10 @@
 import { h, button, SHAPE } from './ui.js'
 import { input } from './input.js'
 import { sfx, stopMusic } from './sfx.js'
-import { addPoints, boardElement } from './leaderboard.js'
 
 const CSS = `
-.results .left { position: absolute; left: 0; top: 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.results .left { position: absolute; left: 0; right: 0; top: 150px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.results .left > * { margin-left: 0 !important; }
 .results .banner { background: var(--yellow); color: var(--bg); font-size: 64px; padding: 6px 60px 6px 58px; margin-left: -14px; }
 .results .winner { display: flex; align-items: stretch; height: 100px; margin-left: -14px; }
 .results .winner .nm { font-size: 54px; padding: 0 50px 0 64px; display: flex; align-items: center; gap: 18px; color: #fff; max-width: 560px; white-space: nowrap; }
@@ -20,25 +20,22 @@ const CSS = `
 .results .gainbig .u { font-family: 'Black Han Sans'; font-size: 40px; }
 .results .score-line { margin-left: 64px; font-family: 'Black Han Sans'; font-size: 28px; color: var(--text2); display: flex; gap: 14px; align-items: baseline; }
 .results .score-line .num { font-size: 40px; color: #fff; }
-.results .board { position: absolute; right: 48px; top: 56px; width: 400px; }
-.results .board h2 { background: var(--raised); color: #fff; }
-.results .foot { position: absolute; left: 56px; bottom: 56px; }
+.results .score-line.big { font-size: 40px; color: #fff; margin-top: 30px; }
+.results .foot { position: absolute; left: 0; right: 0; bottom: 56px; display: flex; justify-content: center; }
 `
 
 /**
  * mode 'versus': players ranked by score, the first one wins.
- * mode 'team':  everyone gets the same points (co-op).
- * players: [{ slot, name, score, points }]. score is the game's own number; points go on the leaderboard.
+ * mode 'team':  played together (co-op or solo): the result is the headline and scoreLabel.
+ * players: [{ slot, name, score }]. score is the game's own number (versus: round wins and the like).
  * headline: optional banner text (e.g. '도착!' or '침몰…'). lowerWins: the smallest score wins (golf).
  */
 export function showResults(parent, { mode, players, headline, scoreLabel, lowerWins, onContinue }) {
   if (!document.getElementById('results-css')) document.head.append(h('style', { id: 'results-css' }, CSS))
   stopMusic()
-  for (const p of players) addPoints(p.name, p.points)
 
   const scr = h('div', { class: 'screen results' })
   const left = h('div', { class: 'left' })
-  const fmt = n => n.toLocaleString('ko-KR')
 
   if (mode === 'versus') {
     // lowerWins: golf-style, the smallest score wins
@@ -56,15 +53,14 @@ export function showResults(parent, { mode, players, headline, scoreLabel, lower
     left.append(
       headline ? h('div', { class: 'slab banner bh' }, headline) : null,
       h('div', { class: 'solo-tags' }, players.map(p => h('span', { class: `slab nm bh p${p.slot}bg` }, `${SHAPE[p.slot]} ${p.name}`))),
-      h('div', { class: 'gainbig' }, h('span', { class: 'n num' }, `+${fmt(players[0].points)}`), h('span', { class: 'u' }, '점')),
+      // the game's own final score; it is not saved anywhere
+      h('div', { class: 'gainbig' }, h('span', { class: 'n num' }, players[0].score.toLocaleString('ko-KR')), h('span', { class: 'u' }, '점')),
       scoreLabel ? h('div', { class: 'score-line' }, scoreLabel) : null)
     sfx.point()
   }
 
   const go = () => { off(); sfx.select(); onContinue() }
-  scr.append(left,
-    boardElement({ highlight: players.map(p => ({ name: p.name, slot: p.slot, gain: p.points })) }),
-    h('div', { class: 'foot' }, button('계속', 'Enter', 'primary', go)))
+  scr.append(left, h('div', { class: 'foot' }, button('계속', 'Enter', 'primary', go)))
   parent.append(scr)
 
   // Ignore keys for a moment so a button mashed at the end of the match doesn't skip this screen.

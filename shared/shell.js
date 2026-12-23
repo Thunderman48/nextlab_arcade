@@ -10,12 +10,16 @@ import { Hud } from './hud.js'
 import { Pause } from './pause.js'
 import { showResults } from './results.js'
 
+// after a game (results, or leaving from the pause menu): the game gallery, with this game selected.
+// After a minute without input: the arcade's start screen, ready for the next visitor.
+const slug = location.pathname.split('/').filter(Boolean).at(-1)
+const goGallery = () => { stopMusic(); location.href = `${ARCADE_URL}#gallery=${slug}` }
 const goArcade = () => { stopMusic(); location.href = ARCADE_URL }
 
 /**
  * startMatch({ view, players, hud, meta, onEnd }) must start the game inside `view`
  * and return { pause(), resume(), destroy() }. It calls onEnd(result) once, where result is
- * what showResults() takes: { mode, players: [{ slot, name, score, points }], headline, scoreLabel }.
+ * what showResults() takes: { mode, players: [{ slot, name, score }], headline, scoreLabel }.
  */
 export async function runGame({ metaUrl, startMatch }) {
   const stage = fitStage()
@@ -27,10 +31,7 @@ export async function runGame({ metaUrl, startMatch }) {
   const ui = h('div', { class: 'layer ui' })
   stage.append(view, ui)
 
-  // back from the getting-ready screen: the game gallery, with this game selected (the players stay signed in)
-  const slug = location.pathname.split('/').filter(Boolean).at(-1)
-  const toGallery = () => { stopMusic(); location.href = `${ARCADE_URL}#gallery=${slug}` }
-  const players = await showReady(ui, meta, { onBack: toGallery })
+  const players = await showReady(ui, meta, { onBack: goGallery })
 
   let match = null
   let hud = null
@@ -53,14 +54,14 @@ export async function runGame({ metaUrl, startMatch }) {
       match?.destroy()
       hud?.destroy()
       view.replaceChildren()
-      showResults(ui, { ...result, onContinue: goArcade })
+      showResults(ui, { ...result, onContinue: goGallery })
     }, 1800)
   }
 
   pause = new Pause(ui, {
     onResume: () => match?.resume(),
     onRestart: () => { match?.destroy(); hud?.destroy(); view.replaceChildren(); begin() },
-    onExit: goArcade
+    onExit: goGallery
   })
   input.onPress(code => {
     if (code === 'Escape' && match && !ended && !pause.isOpen) { match.pause(); pause.open() }

@@ -7,7 +7,7 @@ nextlab_arcade is one web page that links to several small games, hosted on GitH
 ## How the arcade is put together
 
 ```
-index.html            arcade page (start, nickname, game gallery)
+index.html            arcade page (start, game gallery)
 arcade/               the arcade page's script and styles
 games.json            which games the gallery shows, in order
 games/<slug>/         one folder per game, each runs on its own
@@ -22,10 +22,7 @@ shared/               code every game uses
   input.js            keyboard mapping for players 1 and 2
   sfx.js              sound effects and music (synthesized, no files)
   ready.js            getting-ready screen (arcade screen 4)
-  nickname.js         nickname pop-up (arcade screen 2)
   results.js          results screen (arcade screen 5)
-  leaderboard.js      total points per nickname (Supabase, with a localStorage queue for offline)
-  cloud.js, cloud-config.js   the Supabase REST client and the project's URL and key
   hud.js, pause.js, upgrade-pick.js   in-game kit components
   skins.js            game art style 굵은 선 (colours and how shapes are drawn)
   fx.js               particles, hit-stop, slow motion, cached layers
@@ -44,20 +41,21 @@ CREDITS.md            every outside asset and its creator
 - It covers the in-game HUD (slanted score bars, timer, key hints), player tags, buttons, notifications, the upgrade pick, the results screen and the pause menu.
 
 ### Arcade screens (2026-12-17)
-1. **Start:** the title, a play button, and a leaderboard showing only its title and the players with their points.
-2. **Nickname:** a pop-up asking for the player's nickname.
+1. **Start:** the title and a play button.
+2. ~~Nickname~~: removed (user, 2026-12-23). Players are just 1P and 2P.
 3. **Game gallery** (the game selection screen; "game gallery" is only our planning name, not shown on screen): game cards with a picture of the game and its title; below them, the run length on the left and the player count as person icons on the right. The screen has a sort feature.
 4. **Getting ready:** how to play and joining, including connecting other computers for players 3–4.
-5. **Results:** the winner (multiplayer) or the points earned (solo), with the leaderboard of total points beside it.
+5. **Results:** the winner and the match result (versus), or the game's own result (solo / co-op). No leaderboard. 계속 goes back to the game gallery.
 
 Scores are recorded automatically; there is no separate score-entry screen. Designs: page "4차: 아케이드 화면" of the design canvas, in two colour versions; the version isn't chosen yet. The prototype uses version 1 (navy and yellow), because it matches `ui-style.md`.
 
 Additions in the prototype (2026-12-22), to be approved by the team:
-- Getting ready asks player 2's nickname when they join (`.` key), and player 2 can leave with `/`.
+- **Changed 2026-12-23 (user):** no nicknames, no leaderboard and no saved scores. Player 2 joins on the getting-ready screen with `.` and leaves with `/`.
+- Getting ready has the area for connecting other computers: type the same 4-digit 방 번호 (number keys, Backspace to erase) on each computer for the same game, and they join one room; each connected computer shows as a row with its players. No game uses players from other computers yet.
+- After a game ends (results, or leaving from the pause menu), the arcade opens the game gallery with that game selected, not the start screen. Only the one-minute idle timeout goes back to the start screen.
 - Esc on a game's getting-ready screen goes back to the game gallery (with that game selected), not the start screen (user, 2026-12-23).
 - The game gallery has a back button (Esc). With more than 8 games it has pages; left/right at the edge of the grid turn the page.
-- Screen text is Korean: "순위" instead of LEADERBOARD.
-- The leaderboard always shows this run's players, with their real rank, even below the top 8; a player who scored 0 is listed too.
+- Screen text is Korean.
 - On the gallery card and the getting-ready screen, optional player icons are faded (a 1–2 player game shows one solid and one faded person).
 
 ### The arcade page
@@ -86,11 +84,7 @@ Additions in the prototype (2026-12-22), to be approved by the team:
 - The arcade page plays a short demo when nobody is playing.
 
 ## Leaderboards
-- Cloud leaderboards: yes. Every booth computer (and anyone at home) shares the same rankings.
-- **Service: Supabase (chosen 2026-12-23, user).** The arcade talks to it over its REST API with plain `fetch` (`shared/cloud.js`), so no library is loaded from a CDN.
-- **Setup (once):** create a free Supabase project, run `tools/supabase/setup.sql` in its SQL Editor, then put the Project URL and the publishable (anon) key in `shared/cloud-config.js`. Until then each computer keeps its own board.
-- The database keeps one row per finished game (nickname, points, game). The board is the total per nickname. The public key can only add and read scores; changing or deleting them is done from the dashboard (`truncate public.scores;` wipes the board).
-- Offline: scores are always saved on the computer first and queued; the queue is sent when the internet comes back (checked every 30 s and on reconnect). The board shows the last cloud board plus anything still queued.
+- **Removed (user, 2026-12-23):** no leaderboard, no nicknames and no saved scores. Each game shows only its own result on the results screen. (A Supabase leaderboard was built on 2026-12-23 and taken out the same day; it's in the git history.)
 
 ## Game lineup
 The approved ideas in `game-options.md`. The build order is the order the user gives Claude Code.
@@ -100,7 +94,7 @@ Every approved idea has a prototype. Local play only (1–2 players on one keybo
 
 | # | Idea | Folder | Players | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Upgrade Duel → **업그레이드 결투** | `upgrade-duel` | 2 | First to 10; the loser picks an upgrade, the winner's round adds a trap. Hold fire to aim (up/down) along a shown arc, release to shoot; bullets fall in an arc, and bullets that meet cancel out, the stronger one breaking through (2026-12-23) |
+| 1 | Upgrade Duel → **업그레이드 결투** | `upgrade-duel` | 2 | First to 5 (user, 2026-12-23); no spike trap; the loser picks an upgrade, the winner's round adds a trap. Hold fire to aim (up/down) along a shown arc, release to shoot; bullets fall in an arc, and bullets that meet cancel out, the stronger one breaking through (2026-12-23) |
 | 2 | Rescue Team HQ → **구조대 본부** | `rescue-hq` | 1–2 | 3 days; beds and bandages, two-person lifts, wet dogs, fires; thrown items hit teammates |
 | 3 | Expedition Crew → **탐험선 크루** | `expedition-crew` | 1–2 | Helm, two cannons (can hit your own hull), shield, repairs; 3 seas to a kraken |
 | 4 | Guild Radio → **길드 무전** | `guild-radio` | 1–2 + radio | Needs a second monitor: `games/guild-radio/radio.html` shows the map; the tabs talk over BroadcastChannel |
@@ -116,19 +110,18 @@ Every approved idea has a prototype. Local play only (1–2 players on one keybo
 | 14 | Tilt Island → **기우뚱 섬** | `tilt-island` | 1–2 | The island sails toward its heavy side; carry crates and the anchor |
 | 15 | Cake Run → **케이크 배달** | `cake-run` | 1–2 | Two ends of one cake board; the stack sways and drops layers |
 | 16 | Noodle Knights → **국수 기사단** | `noodle-knights` | 2 | Top-down sumo with springy giant weapons; 5 arenas |
-| 17 | Rocket Office Chairs → **로켓 의자** | `rocket-chairs` | 2 | First to 10 ring-outs; the roof collapses after 40 s |
+| 17 | Rocket Office Chairs → **로켓 의자** | `rocket-chairs` | 2 | First to 5 ring-outs (user, 2026-12-23); the roof collapses after 40 s |
 | 18 | Escort the Idiot King → **바보 왕 호위대** | `idiot-king` | 1–2 | The king chases shiny things; shove, carry, throw; the worst guard is banished |
 | 19 | 병맛 Olympics → **병맛 올림픽** | `silly-olympics` | 1–2 | 5 events and a medal ceremony |
 | 20 | Dungeon Dive → **던전 다이브** | `dungeon-dive` | 1–2 | Sword combat, reward doors, 3 bosses, escape-or-deeper choice |
 | 21 | Mystery Dungeon Rescue → **구조 던전** | `rescue-dungeon` | 1–2 | Turn-based, 5 floors, the lost squirrel on the last |
-| 22 | Beat Dungeon → **비트 배틀** | `beat-battle` | 1–2 | Changed to a versus rhythm game (user, 2026-12-23): same chart for both, full gauge attacks the rival's lanes, 3 songs. Solo: score and grade |
+| 22 | Beat Dungeon | — | — | Deleted (user, 2026-12-23): it was remade as a versus rhythm game, then removed. It's in the git history if it's wanted again |
 | 23 | Visitor-Built Dungeon → **방문자 던전** | `visitor-dungeon` | 1–2 | Build a room (path always kept open), raid other visitors' rooms; saved on the booth PC |
 | 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 9 holes, shot cards, slimes |
 | 25 | Two-Seat Tanks → **2인승 탱크** | `two-seat-tank` | 1–2 | Co-op on one PC (see below); driver and gunner swap each stage |
 | 26 | Last Place Builds → **꼴찌의 역습** | `last-place` | 2 | Kart race; the player behind drops obstacles in front of the leader |
 
 **Changes from the plans, to be approved by the team** (details in each concept doc):
-- **비트 배틀** (option #22) is a 1P-vs-2P rhythm battle instead of a rhythm roguelike; the user decided this on 2026-12-23. Folder `games/beat-battle/` (was `beat-dungeon`).
 - **2인승 탱크** is co-op (2 players share one tank against fortresses), because 2v2 needs 4 players and there are no computer opponents. 2v2 can come with connected computers.
 - **누가 나야?** has 2 players on 4 runners; runners nobody controls stand still (no computer racers).
 - **병맛 올림픽**: the three-legged sprint needs 4 players, so it became a sack race with the same rhythm idea.
@@ -142,12 +135,10 @@ Every approved idea has a prototype. Local play only (1–2 players on one keybo
 - [ ] How many computers and monitors will the booth have?
 - [ ] How many games should the arcade launch with?
 - [ ] Which relay server is the backup: Photon or Cloudflare?
-- [x] Which service runs the cloud leaderboards? Supabase (2026-12-23). The project still has to be created and its keys put in `shared/cloud-config.js`.
+- [x] Cloud leaderboards? No: the leaderboard and saved scores were removed (user, 2026-12-23). The Supabase project made for it is unused.
 - [x] Which art style for the games? 굵은 선, after JindoBlu's "2 Player Games" (2026-12-22).
 - [ ] Version 1 or 2 colours for the arcade screens? (The prototype uses version 1.)
 - [ ] Keep "처음부터" (restart) in the pause menu? It lets a visitor replay, against "one run per visitor".
-- [ ] Nickname filter: the public leaderboard needs a bad-word check.
-- [ ] Two visitors with the same nickname share one leaderboard entry. Is that OK?
 - [ ] Final Korean titles for the games.
 - [ ] Which games make the launch lineup, and which booth computer runs which? (길드 무전 needs a PC with two monitors.)
 - [x] Has the multiplayer connection been tried on the school network? Yes: it works (2026-12-07).

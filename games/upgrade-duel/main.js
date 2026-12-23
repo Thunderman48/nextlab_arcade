@@ -74,9 +74,6 @@ class DuelScene extends Phaser.Scene {
     this.solids = this.arena.solids.map(([x, y, w, h]) => ({ x, y, w, h }))
     const has = id => this.hazards.some(z => z.id === id)
     this.wall = has('wall') ? { x: 625, y: 200, w: 30, h: 200, t: 0 } : null
-    this.spikes = has('spikes')
-      ? this.solids.filter(s => s.w > 150 && s.h <= 30).slice(0, 2).map(s => ({ x: s.x + s.w * 0.3, y: s.y - 16, w: s.w * 0.4, h: 16 }))
-      : []
     this.gravity = R.player.gravity * (has('lowgrav') ? 0.55 : 1)
     this.wind = has('wind') ? (this.round % 2 ? 1 : -1) * 150 : 0
     this.time0 = 0
@@ -104,11 +101,6 @@ class DuelScene extends Phaser.Scene {
     for (const s of this.solids) {
       const big = s.h > 60 || s.w < 40
       this.Parena.rect(s.x, s.y, s.w, s.h, big ? C.slate : C.yellow, { r: big ? 4 : 10, shine: !big })
-    }
-    for (const s of this.spikes) {
-      g.fillStyle(C.danger)
-      for (let x = s.x; x < s.x + s.w - 1; x += 16) g.fillTriangle(x, s.y + s.h, x + 8, s.y, x + 16, s.y + s.h)
-      if (S.outline) g.lineStyle(3, C.ink).lineBetween(s.x, s.y + s.h, s.x + s.w, s.y + s.h)
     }
     this.arenaL.commit()
   }
@@ -221,7 +213,6 @@ class DuelScene extends Phaser.Scene {
     }
     f.walk += Math.abs(f.vx - this.wind) * dt * 0.05
     if (f.y > 780) return this.kill(f, null)
-    if (f.safe <= 0 && this.spikes.some(s => overlap({ x: f.x + 4, y: f.y, w: f.w - 8, h: f.h }, s))) this.kill(f, null)
   }
 
   dust(f, n) {

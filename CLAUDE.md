@@ -27,8 +27,8 @@ Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Re
 - Static site on GitHub Pages: no server, no build step, no package manager needed to run it.
 - Phaser 3 and plain JavaScript (ES modules). Keep a local copy of Phaser in `vendor/`; don't load it from a CDN, because booth Wi-Fi may be unreliable.
 - Each game lives in its own folder, `games/<slug>/`, with its own `index.html`, and runs on its own.
-- Shared code lives in `shared/`: input (keyboard mapping for players 1 and 2), sound effects, the results screen, and the leaderboard.
-- Cloud leaderboards use Supabase (`shared/cloud.js`, project keys in `shared/cloud-config.js`; see `docs/arcade-plan.md`). Scores are always saved in `localStorage` first (wrapped in try/catch) and queued, so they survive when the internet is down.
+- Shared code lives in `shared/`: input (keyboard mapping for players 1 and 2), sound effects, the getting-ready screen (with the room for connecting computers) and the results screen.
+- No leaderboard, nicknames or saved scores (decided 2026-12-23). Anything a game keeps on the computer uses `localStorage`, wrapped in try/catch.
 - Game data (items, upgrades, levels) goes in JSON files inside the game's folder.
 - All art and sound is original or CC0. List every outside asset and its creator in `CREDITS.md`. Never draw characters owned by others.
 - Sound and music are arcade-themed; how to make them is up to Claude Code.
