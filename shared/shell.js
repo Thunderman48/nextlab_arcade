@@ -23,7 +23,7 @@ const goArcade = () => { stopMusic(); location.href = ARCADE_URL }
  */
 export async function runGame({ metaUrl, startMatch }) {
   const stage = fitStage()
-  const [meta] = await Promise.all([fetch(metaUrl).then(r => r.json()), fontsReady()])
+  const [meta] = await Promise.all([fetch(metaUrl, { cache: 'no-cache' }).then(r => r.json()), fontsReady()])
   document.title = `${meta.title} · 넥스트랩 오락실`
   watchIdle(goArcade)
 

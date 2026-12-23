@@ -73,7 +73,7 @@ Additions in the prototype (2026-12-22), to be approved by the team:
 
 | Player | Keyboard |
 | --- | --- |
-| 1 | WASD to move, E action, Q special |
+| 1 | WASD to move, F action, G special (moved from E and Q, user, 2026-12-23) |
 | 2 | Arrow keys to move, . action, / special |
 
 ### Booth mode

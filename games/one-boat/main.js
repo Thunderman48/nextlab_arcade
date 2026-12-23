@@ -9,7 +9,7 @@ import { currentSkin, painter, shade, mix } from '../../shared/skins.js'
 import { Fx, approach } from '../../shared/fx.js'
 
 /* global Phaser */
-const R = await fetch('data/rules.json').then(r => r.json())
+const R = await fetch('data/rules.json', { cache: 'no-cache' }).then(r => r.json())
 const S = currentSkin()
 const C = S.n
 const SONG = {
@@ -39,11 +39,11 @@ runGame({
     hud.team(players)
     const solo = players.length === 1
     const oars = solo
-      ? { left: { slot: 1, code: 'KeyQ' }, right: { slot: 1, code: 'KeyE' } }
-      : { left: { slot: 1, code: 'KeyE' }, right: { slot: 2, code: 'Period' } }
+      ? { left: { slot: 1, code: 'KeyG' }, right: { slot: 1, code: 'KeyF' } }
+      : { left: { slot: 1, code: 'KeyF' }, right: { slot: 2, code: 'Period' } }
     hud.keyHints(solo
-      ? [{ slot: 1, items: [{ keys: ['Q'], label: '왼쪽 노' }, { keys: ['E'], label: '오른쪽 노' }] }]
-      : [{ slot: 1, items: [{ keys: ['E'], label: '왼쪽 노' }] }, { slot: 2, items: [{ keys: ['.'], label: '오른쪽 노' }] }])
+      ? [{ slot: 1, items: [{ keys: ['G'], label: '왼쪽 노' }, { keys: ['F'], label: '오른쪽 노' }] }]
+      : [{ slot: 1, items: [{ keys: ['F'], label: '왼쪽 노' }] }, { slot: 2, items: [{ keys: ['.'], label: '오른쪽 노' }] }])
     const scene = new RiverScene(players, oars, hud, onEnd)
     const g = phaserGame(view, scene, { backgroundColor: S.c.bg })
     music(SONG)

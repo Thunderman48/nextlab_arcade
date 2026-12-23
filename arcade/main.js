@@ -115,8 +115,8 @@ function galleryScreen() {
 
 // ---------- boot ----------
 async function boot() {
-  const [slugs] = await Promise.all([fetch('games.json').then(r => r.json()), fontsReady()])
-  games = (await Promise.all(slugs.map(slug => fetch(`games/${slug}/data/game.json`).then(r => r.json()).then(m => ({ ...m, slug })).catch(() => null)))).filter(Boolean)
+  const [slugs] = await Promise.all([fetch('games.json', { cache: 'no-cache' }).then(r => r.json()), fontsReady()])
+  games = (await Promise.all(slugs.map(slug => fetch(`games/${slug}/data/game.json`, { cache: 'no-cache' }).then(r => r.json()).then(m => ({ ...m, slug })).catch(() => null)))).filter(Boolean)
   // Leaving a game (results, the pause menu, or 뒤로 on its getting-ready screen) comes back here as
   // #gallery=<slug>: the gallery, with that game selected. Otherwise the start screen.
   const back = /^#gallery=([\w-]+)$/.exec(location.hash)

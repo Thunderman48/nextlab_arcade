@@ -9,7 +9,7 @@ import { currentSkin, painter, shade, mix, worldText } from '../../shared/skins.
 import { Fx, approach, bakedLayer } from '../../shared/fx.js'
 
 /* global Phaser */
-const R = await fetch('data/rules.json').then(r => r.json())
+const R = await fetch('data/rules.json', { cache: 'no-cache' }).then(r => r.json())
 const S = currentSkin()
 const C = S.n
 const K = R.knight
@@ -30,7 +30,7 @@ runGame({
   startMatch({ view, players, hud, onEnd }) {
     hud.versus(players)
     hud.keyHints([
-      { slot: 1, items: [{ keys: ['W', 'A', 'S', 'D'], label: '이동' }, { keys: ['E'], label: '휘두르기' }, { keys: ['Q'], label: '점프' }] },
+      { slot: 1, items: [{ keys: ['W', 'A', 'S', 'D'], label: '이동' }, { keys: ['F'], label: '휘두르기' }, { keys: ['G'], label: '점프' }] },
       { slot: 2, items: [{ keys: ['↑', '←', '↓', '→'], label: '이동' }, { keys: ['.'], label: '휘두르기' }, { keys: ['/'], label: '점프' }] }
     ])
     const scene = new SumoScene(players, hud, onEnd)

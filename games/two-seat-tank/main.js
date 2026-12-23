@@ -8,7 +8,7 @@ import { Fx, approach, bakedLayer } from '../../shared/fx.js'
 import { pickUpgrade } from '../../shared/upgrade-pick.js'
 
 /* global Phaser */
-const R = await fetch('data/rules.json').then(r => r.json())
+const R = await fetch('data/rules.json', { cache: 'no-cache' }).then(r => r.json())
 const S = currentSkin()
 const C = S.n
 const T = R.tank
@@ -108,7 +108,7 @@ class TankScene extends Phaser.Scene {
     this.hud.keyHints(this.solo
       ? [{ slot: 1, items: [{ keys: ['W', 'A', 'S', 'D'], label: '운전' }, { keys: ['←', '→'], label: '포탑' }, { keys: ['.'], label: '발사' }] }]
       : [{ slot: ro.driver, items: [{ keys: ro.driver === 1 ? ['W', 'A', 'S', 'D'] : ['↑', '←', '↓', '→'], label: '운전' }] },
-         { slot: ro.gunner, items: [{ keys: ro.gunner === 1 ? ['A', 'D'] : ['←', '→'], label: '포탑' }, { keys: [ro.gunner === 1 ? 'E' : '.'], label: '발사' }, { keys: [ro.gunner === 1 ? 'Q' : '/'], label: '큰 포탄' }] }], 9000)
+         { slot: ro.gunner, items: [{ keys: ro.gunner === 1 ? ['A', 'D'] : ['←', '→'], label: '포탑' }, { keys: [ro.gunner === 1 ? 'F' : '.'], label: '발사' }, { keys: [ro.gunner === 1 ? 'G' : '/'], label: '큰 포탄' }] }], 9000)
   }
 
   drawGround() {

@@ -75,7 +75,7 @@ Colours and drawing helpers: `shared/skins.js`.
 - **Player tags:** a slab in the player's colour with shape and "1P"–"4P".
 - **Buttons:** slabs with the label on the left and a keycap on the right. Primary is yellow with navy text; secondary is `#24305a` with white text; disabled is `#1a2342` with `#8f9bc0` text and no keycap. Labels are 24 px Black Han Sans.
 - **Notification:** a slab in the player's colour (shape + player) joined to a white slab with the message in navy.
-- **Key guide:** one row per player, the player label in its light colour, then keycaps (1P: W A S D E Q; 2P: ↑ ← ↓ → . /).
+- **Key guide:** one row per player, the player label in its light colour, then keycaps (1P: W A S D F G; 2P: ↑ ← ↓ → . /).
 
 ### Upgrade pick
 Three panel cards side by side. Each has a number keycap, a name (22 px Black Han Sans) and a one-line description (14 px, `#c9d1ea`). The selected card has a 4 px yellow border; others have a 4 px `#24305a` border.

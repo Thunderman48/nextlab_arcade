@@ -8,7 +8,7 @@ import { currentSkin, painter, shade, worldText } from '../../shared/skins.js'
 import { Fx, approach, bakedLayer } from '../../shared/fx.js'
 
 /* global Phaser */
-const R = await fetch('data/rules.json').then(r => r.json())
+const R = await fetch('data/rules.json', { cache: 'no-cache' }).then(r => r.json())
 const S = currentSkin()
 const C = S.n
 const CT = R.city
@@ -33,7 +33,7 @@ runGame({
   startMatch({ view, players, hud, onEnd }) {
     if (players.length === 1) hud.team(players)
     else hud.versus(players)
-    hud.keyHints(players.map(p => ({ slot: p.slot, items: [{ keys: p.slot === 1 ? ['W', 'A', 'S', 'D'] : ['↑', '←', '↓', '→'], label: '이동' }, { keys: [p.slot === 1 ? 'E' : '.'], label: '부스터' }] })))
+    hud.keyHints(players.map(p => ({ slot: p.slot, items: [{ keys: p.slot === 1 ? ['W', 'A', 'S', 'D'] : ['↑', '←', '↓', '→'], label: '이동' }, { keys: [p.slot === 1 ? 'F' : '.'], label: '부스터' }] })))
     const scene = new CityScene(players, hud, onEnd)
     const g = phaserGame(view, scene, { backgroundColor: '#59627a' })
     music(SONG)

@@ -9,9 +9,9 @@
     { "icon": "?", "text": "손님의 **이상한 요청**을 지키면 보너스" }
   ],
   "controls": {
-    "1": [ { "slot": 1, "items": [ { "label": "이동", "keys": ["W", "A", "S", "D"] }, { "label": "부스터", "keys": ["E"] } ] } ],
+    "1": [ { "slot": 1, "items": [ { "label": "이동", "keys": ["W", "A", "S", "D"] }, { "label": "부스터", "keys": ["F"] } ] } ],
     "2": [
-      { "slot": 1, "items": [ { "label": "이동", "keys": ["W", "A", "S", "D"] }, { "label": "부스터", "keys": ["E"] } ] },
+      { "slot": 1, "items": [ { "label": "이동", "keys": ["W", "A", "S", "D"] }, { "label": "부스터", "keys": ["F"] } ] },
       { "slot": 2, "items": [ { "label": "이동", "keys": ["↑", "←", "↓", "→"] }, { "label": "부스터", "keys": ["."] } ] }
     ]
   }

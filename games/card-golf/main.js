@@ -9,7 +9,7 @@ import { Fx, approach, bakedLayer } from '../../shared/fx.js'
 import { pickUpgrade } from '../../shared/upgrade-pick.js'
 
 /* global Phaser */
-const [R, HOLES] = await Promise.all([fetch('data/rules.json').then(r => r.json()), fetch('data/holes.json').then(r => r.json())])
+const [R, HOLES] = await Promise.all([fetch('data/rules.json', { cache: 'no-cache' }).then(r => r.json()), fetch('data/holes.json', { cache: 'no-cache' }).then(r => r.json())])
 const S = currentSkin()
 const C = S.n
 const BALL = R.ball

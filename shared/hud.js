@@ -60,7 +60,7 @@ export class Hud {
   }
 
   /** Key hints at the top right, one strip per player; they fade out after `ms`.
-   *  rows: [{ slot, items: [{ keys: ['E'], label: '분사' }] }] */
+   *  rows: [{ slot, items: [{ keys: ['F'], label: '분사' }] }] */
   keyHints(rows, ms = 12000) {
     this.hintsEl?.remove()
     this.hintsEl = h('div', { class: 'keyhints' }, rows.map(r => h('div', { class: 'slab kh' },

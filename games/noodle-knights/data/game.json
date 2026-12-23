@@ -10,7 +10,7 @@
   ],
   "controls": {
     "2": [
-      { "slot": 1, "items": [ { "label": "이동", "keys": ["W", "A", "S", "D"] }, { "label": "휘두르기", "keys": ["E"] }, { "label": "점프", "keys": ["Q"] } ] },
+      { "slot": 1, "items": [ { "label": "이동", "keys": ["W", "A", "S", "D"] }, { "label": "휘두르기", "keys": ["F"] }, { "label": "점프", "keys": ["G"] } ] },
       { "slot": 2, "items": [ { "label": "이동", "keys": ["↑", "←", "↓", "→"] }, { "label": "휘두르기", "keys": ["."] }, { "label": "점프", "keys": ["/"] } ] }
     ]
   }

@@ -9,7 +9,7 @@ import { currentSkin, painter, shade, mix, drawBackdrop, worldText } from '../..
 import { Fx, approach, bakedLayer } from '../../shared/fx.js'
 
 /* global Phaser */
-const R = await fetch('data/rules.json').then(r => r.json())
+const R = await fetch('data/rules.json', { cache: 'no-cache' }).then(r => r.json())
 const S = currentSkin()
 const C = S.n
 const SONG = {
@@ -26,7 +26,7 @@ runGame({
   startMatch({ view, players, hud, onEnd }) {
     hud.versus(players)
     hud.keyHints([
-      { slot: 1, items: [{ keys: ['A', 'D'], label: '이동' }, { keys: ['W'], label: '점프' }, { keys: ['E'], label: '꾹 조준' }, { keys: ['W', 'S'], label: '각도' }] },
+      { slot: 1, items: [{ keys: ['A', 'D'], label: '이동' }, { keys: ['W'], label: '점프' }, { keys: ['F'], label: '꾹 조준' }, { keys: ['W', 'S'], label: '각도' }] },
       { slot: 2, items: [{ keys: ['←', '→'], label: '이동' }, { keys: ['↑'], label: '점프' }, { keys: ['.'], label: '꾹 조준' }, { keys: ['↑', '↓'], label: '각도' }] }
     ], 15000)
     const scene = new DuelScene(players, hud, view.parentElement.querySelector('.layer.ui'), onEnd)

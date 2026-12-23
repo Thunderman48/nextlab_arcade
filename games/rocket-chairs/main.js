@@ -8,7 +8,7 @@ import { currentSkin, painter, shade, mix, hex, Floaters, worldText } from '../.
 import { Fx, approach, bakedLayer } from '../../shared/fx.js'
 
 /* global Phaser */
-const R = await fetch('data/rules.json').then(r => r.json())
+const R = await fetch('data/rules.json', { cache: 'no-cache' }).then(r => r.json())
 const S = currentSkin()
 const T = R.tile
 const C = S.n
@@ -25,7 +25,7 @@ runGame({
   startMatch({ view, players, hud, onEnd }) {
     hud.versus(players)
     hud.keyHints([
-      { slot: 1, items: [{ keys: ['A', 'D'], label: '조준' }, { keys: ['E'], label: '분사' }] },
+      { slot: 1, items: [{ keys: ['A', 'D'], label: '조준' }, { keys: ['F'], label: '분사' }] },
       { slot: 2, items: [{ keys: ['←', '→'], label: '조준' }, { keys: ['.'], label: '분사' }] }
     ])
     const scene = new ChairScene(players, hud, onEnd)

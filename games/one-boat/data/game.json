@@ -9,9 +9,9 @@
     { "icon": "★", "text": "보물을 줍고 **폭포**까지 가면 끝" }
   ],
   "controls": {
-    "1": [ { "slot": 1, "items": [ { "label": "왼쪽 노", "keys": ["Q"] }, { "label": "오른쪽 노", "keys": ["E"] } ] } ],
+    "1": [ { "slot": 1, "items": [ { "label": "왼쪽 노", "keys": ["G"] }, { "label": "오른쪽 노", "keys": ["F"] } ] } ],
     "2": [
-      { "slot": 1, "items": [ { "label": "왼쪽 노", "keys": ["E"] } ] },
+      { "slot": 1, "items": [ { "label": "왼쪽 노", "keys": ["F"] } ] },
       { "slot": 2, "items": [ { "label": "오른쪽 노", "keys": ["."] } ] }
     ]
   }

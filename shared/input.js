@@ -2,12 +2,12 @@
 // Uses KeyboardEvent.code, so keys work the same with the Korean IME switched on.
 
 export const KEYS = {
-  1: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', action: 'KeyE', special: 'KeyQ' },
+  1: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', action: 'KeyF', special: 'KeyG' },
   2: { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', action: 'Period', special: 'Slash' }
 }
 
 const LABELS = {
-  KeyW: 'W', KeyA: 'A', KeyS: 'S', KeyD: 'D', KeyE: 'E', KeyQ: 'Q',
+  KeyW: 'W', KeyA: 'A', KeyS: 'S', KeyD: 'D', KeyF: 'F', KeyG: 'G',
   ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Period: '.', Slash: '/',
   Enter: 'Enter', Escape: 'Esc', Digit1: '1', Digit2: '2', Digit3: '3'
 }
@@ -71,6 +71,6 @@ export function whoPressed(code) {
 // Generic menu keys: either player's direction keys move, Enter or either action key confirms.
 export const MENU = {
   up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
-  ok: ['Enter', 'KeyE', 'Period', 'Space'], back: ['Escape']
+  ok: ['Enter', 'KeyF', 'Period', 'Space'], back: ['Escape']
 }
 export const menuKey = code => Object.keys(MENU).find(k => MENU[k].includes(code)) || null

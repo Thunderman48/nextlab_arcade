@@ -8,7 +8,7 @@ import { currentSkin, painter, shade } from '../../shared/skins.js'
 import { Fx, approach } from '../../shared/fx.js'
 
 /* global Phaser */
-const R = await fetch('data/rules.json').then(r => r.json())
+const R = await fetch('data/rules.json', { cache: 'no-cache' }).then(r => r.json())
 const S = currentSkin()
 const C = S.n
 const CK = R.cake
@@ -31,8 +31,8 @@ runGame({
   startMatch({ view, players, hud, onEnd }) {
     hud.team(players)
     hud.keyHints(players.length === 1
-      ? [{ slot: 1, items: [{ keys: ['W', 'A', 'S', 'D'], label: '이동' }, { keys: ['E'], label: '꽉 잡기' }] }]
-      : players.map(p => ({ slot: p.slot, items: [{ keys: p.slot === 1 ? ['W', 'A', 'S', 'D'] : ['↑', '←', '↓', '→'], label: p.slot === 1 ? '왼쪽 끝' : '오른쪽 끝' }, { keys: [p.slot === 1 ? 'E' : '.'], label: '꽉 잡기' }] })))
+      ? [{ slot: 1, items: [{ keys: ['W', 'A', 'S', 'D'], label: '이동' }, { keys: ['F'], label: '꽉 잡기' }] }]
+      : players.map(p => ({ slot: p.slot, items: [{ keys: p.slot === 1 ? ['W', 'A', 'S', 'D'] : ['↑', '←', '↓', '→'], label: p.slot === 1 ? '왼쪽 끝' : '오른쪽 끝' }, { keys: [p.slot === 1 ? 'F' : '.'], label: '꽉 잡기' }] })))
     const scene = new CakeScene(players, hud, onEnd)
     const g = phaserGame(view, scene, { backgroundColor: S.c.pink })
     music(SONG)
