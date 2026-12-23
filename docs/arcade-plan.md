@@ -115,7 +115,7 @@ Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (
 | 21 | Mystery Dungeon Rescue → **구조 던전** | `rescue-dungeon` | 1–2 | Turn-based, 5 floors, the lost squirrel on the last |
 | 22 | Beat Dungeon | — | — | Deleted (user, 2026-12-23): it was remade as a versus rhythm game, then removed. It's in the git history if it's wanted again |
 | 23 | Visitor-Built Dungeon → **방문자 던전** | `visitor-dungeon` | 1–2 | Build a room (path always kept open), raid other visitors' rooms; saved on the booth PC |
-| 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 9 holes, shot cards, slimes; no penalty stroke for water (2026-12-23) |
+| 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 5 holes, shot cards, windmills and sliding walls instead of monsters; no penalty stroke for water (2026-12-23) |
 | 25 | Two-Seat Tanks → **2인승 탱크** | `two-seat-tank` | 1–2 | Co-op on one PC (see below); driver and gunner swap each stage |
 | 26 | Last Place Builds | — | — | Deleted (user, 2026-12-23); it's in the git history |
 

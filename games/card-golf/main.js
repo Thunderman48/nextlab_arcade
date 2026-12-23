@@ -41,7 +41,7 @@ runGame({
 class GolfScene extends Phaser.Scene {
   constructor(players, hud, ui, onEnd) {
     super('golf')
-    this.players = players.map(p => ({ ...p, total: 0, hand: [...R.startHand], sel: 0, aim: 0, knocks: 0, ball: null, strokes: 0, done: false }))
+    this.players = players.map(p => ({ ...p, total: 0, hand: [...R.startHand], sel: 0, aim: 0, ball: null, strokes: 0, done: false }))
     this.solo = players.length === 1
     this.hud = hud
     this.ui = ui
@@ -73,16 +73,23 @@ class GolfScene extends Phaser.Scene {
     this.hole++
     this.def = def
     this.grid = def.map.map(r => r.split(''))
-    this.monsters = []
     this.bumpers = []
+    this.windmills = []
+    this.doors = []
     for (let r = 0; r < 15; r++) {
       for (let c = 0; c < 32; c++) {
         const ch = this.grid[r][c]
         const x = c * CELL + CELL / 2, y = TOP + r * CELL + CELL / 2
         if (ch === 'T') this.tee = { x, y }
         if (ch === 'O') this.cup = { x, y }
-        if (ch === 'M') this.monsters.push({ x, y, hx: x, hy: y, tx: x, ty: y, wait: Math.random() * 2, hop: Math.random() * 6, alive: true })
+        if (ch === 'W') this.windmills.push({ x, y, a: Math.random() * 6, dir: this.windmills.length % 2 ? -1 : 1 })
         if (ch === 'b') this.bumpers.push({ x, y, r: 15, hit: 0 })
+        // a vertical run of 'D' cells is the track of one sliding wall
+        if (ch === 'D' && this.grid[r - 1]?.[c] !== 'D') {
+          let n = 0
+          while (this.grid[r + n]?.[c] === 'D') n++
+          this.doors.push({ x: c * CELL, y0: TOP + r * CELL, span: n * CELL, h: R.door.height * CELL, phase: this.doors.length * 1.3, y: 0, vy: 0 })
+        }
       }
     }
     this.players.forEach((p, i) => {
@@ -94,6 +101,7 @@ class GolfScene extends Phaser.Scene {
     })
     this.turn = 0
     this.phase = 'aim'
+    this.keepTurn = false
     this.meter = 0
     this.aimHeld = 0
     this.drawCourse()
@@ -166,7 +174,9 @@ class GolfScene extends Phaser.Scene {
     if (this.phase === 'aim' || this.phase === 'meter') this.controls(p, dt)
     for (const q of this.players) this.updateBall(q, dt)
     this.collideBalls()
-    this.updateMonsters(dt)
+    this.updateMovers(dt)
+    // a windmill blade or sliding wall can also knock a ball that's sitting still
+    for (const q of this.players) if (!q.done && !q.ball.sunk && !q.ball.moving) this.moverBounce(q.ball, {})
     if (this.phase === 'roll' && this.players.every(q => !q.ball.moving)) this.shotOver()
     this.fx.update(dt)
     this.render()
@@ -242,13 +252,14 @@ class GolfScene extends Phaser.Scene {
       b.y += b.vy * dt / steps
       if (air) f.hop -= ns * dt / steps
       this.wallBounce(b, f)
+      if (!(f.hop > 0)) this.moverBounce(b, f)
     }
     if (air && f.hop <= 0) { this.fx.burst(b.x, b.y, { n: 5, color: C.white, speed: [30, 90], size: [3, 5] }); sfx.bump() }
     if (f.hop > 0) return
     const here = this.cell(b.x, b.y)
     if (here === '~' || here === ' ') {
       // splash: back to where the shot came from, with no penalty stroke
-      // (a ball knocked in by the other ball, a bomb or a slime mustn't cost its owner, which helps the rival)
+      // (a ball knocked in by the other ball, a bomb or a windmill mustn't cost its owner, which helps the rival)
       this.fx.ring(b.x, b.y, { color: C.waterLight, r0: 6, r1: 40, width: 5 })
       this.fx.burst(b.x, b.y, { n: 10, color: [C.white, C.waterLight], speed: [60, 180], size: [3, 6] })
       sfx.splash()
@@ -325,53 +336,65 @@ class GolfScene extends Phaser.Scene {
     }
   }
 
-  updateMonsters(dt) {
-    for (const m of this.monsters) {
-      if (!m.alive) { m.dead = (m.dead || 0) + dt; m.x += m.vx * dt; m.y += m.vy * dt; continue }
-      m.hop += dt * 6
-      if (m.wait > 0) m.wait -= dt
-      else {
-        const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy)
-        if (d < 4) {
-          m.wait = 0.8 + Math.random() * 1.5
-          for (let k = 0; k < 10; k++) {
-            const a = Math.random() * 6.28, r = 40 + Math.random() * 110
-            const tx = m.hx + Math.cos(a) * r, ty = m.hy + Math.sin(a) * r
-            const ch = this.cell(tx, ty)
-            if (ch === '.' || ch === 'M') { m.tx = tx; m.ty = ty; break }
-          }
-        } else { m.x += dx / d * R.monster.speed * dt; m.y += dy / d * R.monster.speed * dt }
-      }
-      for (const p of this.players) {
-        const b = p.ball
-        if (b.sunk || p.done || b.fx.hop > 0) continue
-        const dx = b.x - m.x, dy = b.y - m.y, d = Math.hypot(dx, dy)
-        if (d > R.monster.radius + BALL.radius) continue
-        const v = Math.hypot(b.vx, b.vy)
-        if (b.moving && v > R.monster.knockSpeed) {
-          // knocked out!
-          m.alive = false
-          m.vx = b.vx * 0.8; m.vy = b.vy * 0.8
-          b.vx *= 0.6; b.vy *= 0.6
-          p.knocks++
-          this.fx.burst(m.x, m.y, { n: 14, color: [C.purple, C.white], speed: [100, 300], size: [4, 8] })
-          this.fx.text(m.x, m.y - 30, '퍽!', S.c.accent, 30)
-          this.fx.hitstop(0.05)
-          sfx.hit()
-        } else {
-          // the slime kicks the ball somewhere random
-          const a = Math.random() * Math.PI * 2
-          b.vx = Math.cos(a) * R.monster.kick; b.vy = Math.sin(a) * R.monster.kick
-          b.x = m.x + dx / (d || 1) * (R.monster.radius + BALL.radius + 1)
-          b.y = m.y + dy / (d || 1) * (R.monster.radius + BALL.radius + 1)
-          if (!b.moving) { b.moving = true; b.last = { x: b.x, y: b.y }; b.fx = {} }
-          if (this.phase !== 'roll') { this.phase = 'roll'; this.shooter = this.players[this.turn] }
-          m.squash = 1
-          sfx.bump()
+  // windmills spin; sliding walls go up and down their track
+  updateMovers(dt) {
+    for (const w of this.windmills) w.a += w.dir * R.windmill.speed * dt
+    for (const d of this.doors) {
+      const k = (Math.sin(this.t * Math.PI * 2 / R.door.period + d.phase) + 1) / 2
+      const ny = d.y0 + k * (d.span - d.h)
+      d.vy = dt > 0 ? (ny - d.y) / dt : 0
+      d.y = ny
+    }
+  }
+
+  // the ball against windmill blades and sliding walls: bounce off, and get carried by their motion
+  moverBounce(b, f) {
+    const rad = BALL.radius
+    const hit = (nx, ny, d, mvx, mvy) => {
+      b.x += nx * d; b.y += ny * d
+      const rvx = b.vx - mvx, rvy = b.vy - mvy
+      const vn = rvx * nx + rvy * ny
+      if (vn < 0) {
+        b.vx -= (1 + R.windmill.bounce) * vn * nx
+        b.vy -= (1 + R.windmill.bounce) * vn * ny
+        if (!b.moving) {
+          b.moving = true
+          b.last = b.last || { x: b.x, y: b.y }
+          b.fx = {}
+          // knocked while someone was aiming: when it stops, it's still their turn
+          if (this.phase !== 'roll' && this.phase !== 'between') { this.phase = 'roll'; this.shooter = this.players[this.turn]; this.keepTurn = true }
         }
+        if (vn < -60) sfx.bump()
       }
     }
-    this.monsters = this.monsters.filter(m => m.alive || m.dead < 1)
+    for (const w of this.windmills) {
+      const W = R.windmill
+      const dx0 = b.x - w.x, dy0 = b.y - w.y
+      if (dx0 * dx0 + dy0 * dy0 > (W.blade + rad + 10) ** 2) continue
+      for (let k = 0; k < W.blades; k++) {
+        const a = w.a + k * Math.PI * 2 / W.blades
+        const ux = Math.cos(a), uy = Math.sin(a)
+        const u = Math.max(0, Math.min(W.blade, dx0 * ux + dy0 * uy))
+        const px = w.x + ux * u, py = w.y + uy * u
+        const ex = b.x - px, ey = b.y - py, d = Math.hypot(ex, ey)
+        const min = rad + W.width / 2
+        if (d >= min || d === 0) continue
+        // the blade's speed at that point (it sweeps sideways as it turns)
+        const sp = w.dir * W.speed * u
+        hit(ex / d, ey / d, min - d, -uy * sp, ux * sp)
+      }
+      // the hub
+      const dh = Math.hypot(dx0, dy0), mh = rad + 14
+      if (dh < mh && dh > 0) hit(dx0 / dh, dy0 / dh, mh - dh, 0, 0)
+    }
+    if (f.card === 'ghost') return
+    for (const d of this.doors) {
+      const nx = Math.max(d.x, Math.min(b.x, d.x + CELL)), ny = Math.max(d.y, Math.min(b.y, d.y + d.h))
+      const ex = b.x - nx, ey = b.y - ny, dist = Math.hypot(ex, ey)
+      if (dist >= rad) continue
+      if (dist === 0) { hit(b.x < d.x + CELL / 2 ? -1 : 1, 0, rad, 0, d.vy); continue }
+      hit(ex / dist, ey / dist, rad - dist, 0, d.vy)
+    }
   }
 
   bomb(b) {
@@ -379,11 +402,6 @@ class GolfScene extends Phaser.Scene {
     this.fx.burst(b.x, b.y, { n: 18, color: [C.orange, C.yellow, C.white], speed: [120, 320], size: [4, 9] })
     this.fx.shake(150, 0.008)
     sfx.boom()
-    for (const m of this.monsters) {
-      if (!m.alive) continue
-      const dx = m.x - b.x, dy = m.y - b.y, d = Math.hypot(dx, dy)
-      if (d < 130) { m.alive = false; m.vx = dx / (d || 1) * 400; m.vy = dy / (d || 1) * 400; this.shooter.knocks++ }
-    }
     for (const p of this.players) {
       const o = p.ball
       if (o === b || o.sunk || p.done) continue
@@ -422,7 +440,8 @@ class GolfScene extends Phaser.Scene {
     if (this.players.every(q => q.done)) return this.holeOver()
     // next turn: the other player if they are still playing
     const others = this.players.filter(q => !q.done && q !== p)
-    const next = others.length ? others[0] : p
+    const next = this.keepTurn || !others.length ? p : others[0]
+    this.keepTurn = false
     this.turn = this.players.indexOf(next)
     const nb = next.ball
     next.aim = Math.atan2(this.cup.y - nb.y, this.cup.x - nb.x)
@@ -452,7 +471,7 @@ class GolfScene extends Phaser.Scene {
   end() {
     const par = HOLES.reduce((s, h) => s + h.par, 0)
     const P0 = R.points
-    const pts = p => Math.max(50, P0.base + (par - p.total) * (p.total <= par ? P0.perUnder : P0.perOver)) + p.knocks * P0.knock
+    const pts = p => Math.max(50, P0.base + (par - p.total) * (p.total <= par ? P0.perUnder : P0.perOver))
     const label = `파 ${par}`
     if (this.solo) {
       const p = this.players[0]
@@ -475,11 +494,20 @@ class GolfScene extends Phaser.Scene {
       if (u.hit > 0) u.hit -= 1 / 60
       P.circle(u.x, u.y, u.r * (u.hit > 0 ? 1.2 : 1), C.pink, { shine: true })
     }
-    for (const m of this.monsters) {
-      const k = m.alive ? 0 : Math.min(1, m.dead)
-      const sq = Math.abs(Math.sin(m.hop)) * 0.15
-      const rr = R.monster.radius * (1 - k * 0.7)
-      P.ellipse(m.x, m.y - sq * 10, rr * 2 * (1 + sq), rr * 1.7 * (1 - sq), C.purple, { shine: true, alpha: 1 - k })
+    for (const d of this.doors) {
+      P.rect(d.x + 3, d.y + 2, CELL - 6, d.h - 4, C.orange, { r: 8, shine: true })
+      g.fillStyle(shade(C.orange, -0.25))
+      for (let yy = d.y + 14; yy < d.y + d.h - 10; yy += 22) g.fillRect(d.x + 10, yy, CELL - 20, 6)
+    }
+    for (const w of this.windmills) {
+      const W = R.windmill
+      for (let k = 0; k < W.blades; k++) {
+        const a = w.a + k * Math.PI * 2 / W.blades
+        const ux = Math.cos(a), uy = Math.sin(a)
+        const pts = [[0, -W.width / 2], [W.blade, -W.width / 2 - 4], [W.blade, W.width / 2 + 4], [0, W.width / 2]].map(([u, v]) => ({ x: w.x + ux * u - uy * v, y: w.y + uy * u + ux * v }))
+        P.poly(pts, k % 2 ? C.white : C.red, { shadow: k === 0 })
+      }
+      P.circle(w.x, w.y, 14, C.wood, { shadow: false, shine: true })
     }
     const p = this.players[this.turn]
     // aim guide: dots that shrink with distance

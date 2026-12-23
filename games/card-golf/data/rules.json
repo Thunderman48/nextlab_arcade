@@ -20,12 +20,6 @@
   "speed": 2.2,
   "fineSpeed": 0.6
  },
- "monster": {
-  "radius": 18,
-  "speed": 45,
-  "kick": 380,
-  "knockSpeed": 200
- },
  "cards": [
   {
    "id": "power",
@@ -55,7 +49,7 @@
   {
    "id": "bomb",
    "name": "폭탄 공",
-   "desc": "멈추면 펑! 몬스터 날림"
+   "desc": "멈추면 펑! 주변 공 날림"
   },
   {
    "id": "ghost",
@@ -75,7 +69,17 @@
  "points": {
   "base": 400,
   "perUnder": 60,
-  "perOver": 30,
-  "knock": 20
+  "perOver": 30
+ },
+ "windmill": {
+  "blade": 78,
+  "width": 14,
+  "speed": 1.5,
+  "bounce": 0.85,
+  "blades": 4
+ },
+ "door": {
+  "height": 2,
+  "period": 3.2
  }
 }
