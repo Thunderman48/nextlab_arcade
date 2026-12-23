@@ -168,7 +168,7 @@ class DuelScene extends Phaser.Scene {
     const rate = dir ? (f.onGround ? P.accel : P.airAccel) : (f.onGround ? P.decel : P.airAccel * 0.5)
     const base = f.vx - this.wind
     const next = base + Math.sign(target - base) * Math.min(Math.abs(target - base), rate * dt)
-    if (f.onGround && dir && Math.sign(base) === -dir && Math.abs(base) > 120) this.dust(f, 3)
+    if (f.onGround && dir && Math.sign(base) === -dir && Math.abs(base) > 120 && Math.abs(f.vx) > 40) this.dust(f, 3)
     f.vx = next + this.wind
     // jumping: coyote time after leaving a ledge, and a buffered press just before landing
     if (f.onGround) { f.coyote = P.coyote; f.air = this.lv(p, 'double') } else f.coyote -= dt
@@ -201,7 +201,9 @@ class DuelScene extends Phaser.Scene {
     for (const s of this.solidsNow()) {
       if (!overlap(f, s)) continue
       f.x = f.vx > 0 ? s.x - f.w : f.vx < 0 ? s.x + s.w : (f.x + f.w / 2 < s.x + s.w / 2 ? s.x - f.w : s.x + s.w)
-      f.vx = this.wind
+      // the wall stops the movement, but the wind's push is not counted as the player's own speed:
+      // otherwise wind pinning someone to a wall wiped out their own speed every frame and they couldn't walk away
+      f.vx = 0
     }
     const wasGround = f.onGround
     const fallSpeed = f.vy
