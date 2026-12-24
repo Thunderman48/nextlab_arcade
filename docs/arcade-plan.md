@@ -115,13 +115,12 @@ Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (
 | 21 | Mystery Dungeon Rescue | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 22 | Beat Dungeon | — | — | Deleted (user, 2026-12-23): it was remade as a versus rhythm game, then removed. It's in the git history if it's wanted again |
 | 23 | Visitor-Built Dungeon | — | — | Deleted (user, 2026-12-23); it's in the git history |
-| 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 5 holes, shot cards, windmills and sliding walls instead of monsters; no penalty stroke for water (2026-12-23) |
-| 25 | Two-Seat Tanks → **2인승 탱크** | `two-seat-tank` | 1–2 | 3 stages (was 6), each laid out around cover, chokepoints and flanking routes; 5 hearts (user, 2026-12-23) |
+| 24 | Card Golf → **카드 골프** | `card-golf` | 1–2 | 5 holes, shot cards, windmills and sliding walls instead of monsters; no penalty stroke for water (2026-12-23); 유령 공 passes every obstacle (2026-12-24) |
+| 25 | Two-Seat Tanks | — | — | Deleted (user, 2026-12-24); it's in the git history |
 | 26 | Last Place Builds | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 27 | Keyboard Crawlers → **키보드 크롤러즈** | `keyboard-crawlers` | 1 | New (user, 2026-12-24): solo first-person endless parry roguelike; parry the attack's side, hit the weak spot, rampage heals; stacking items, a shop every 15 kills, a boss every 25. Pixel art like Vampire Crawlers instead of 굵은 선 (user's request) |
 
 **Changes from the plans, to be approved by the team** (details in each concept doc):
-- **2인승 탱크** is co-op (2 players share one tank against fortresses), because 2v2 needs 4 players and there are no computer opponents. 2v2 can come with connected computers.
 - Solo modes that the plan gave computer opponents (Upgrade Duel, Rocket Chairs, Noodle Knights) are 2-player only.
 
 ## Open questions

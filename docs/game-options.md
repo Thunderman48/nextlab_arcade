@@ -1,6 +1,6 @@
 # Game Options
 
-All 27 approved game ideas (#27 added by the user on 2026-12-24). **Deleted from the arcade 2026-12-23 (user):** #2, #3, #4, #5, #6, #7, #8, #9, #10, #12, #14, #18, #19, #20, #21, #22, #23, #26 (prototypes built and removed; they're in the git history). No game has been chosen for the arcade yet (see `arcade-plan.md`). The live, editable version of this list is the team's Claude Doc "Festival Booth Game: Genre Options".
+All 27 approved game ideas (#27 added by the user on 2026-12-24). **Deleted from the arcade 2026-12-23 and 2026-12-24 (user):** #2, #3, #4, #5, #6, #7, #8, #9, #10, #12, #14, #18, #19, #20, #21, #22, #23, #25, #26 (prototypes built and removed; they're in the git history). No game has been chosen for the arcade yet (see `arcade-plan.md`). The live, editable version of this list is the team's Claude Doc "Festival Booth Game: Genre Options".
 
 Every option is one run or match of about 10–15 minutes.
 

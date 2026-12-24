@@ -231,7 +231,11 @@ class GolfScene extends Phaser.Scene {
     let sp = Math.hypot(b.vx, b.vy)
     const air = f.hop > 0
     // card effects while rolling
-    if ((f.card === 'curveL' || f.card === 'curveR') && sp > 80) {
+    // a curve bends the ball only until it hits something, and for 1.6 s at most
+    // (otherwise it can circle back into a windmill forever and the turn never ends)
+    f.age = (f.age || 0) + dt
+    if (f.age > 20) { b.vx = b.vy = 0; b.moving = false; return }
+    if ((f.card === 'curveL' || f.card === 'curveR') && sp > 80 && !f.bounced && f.age < 1.6) {
       const sgn = f.card === 'curveL' ? -1 : 1
       b.vx += -b.vy / sp * 560 * sgn * dt
       b.vy += b.vx / sp * 560 * sgn * dt
@@ -266,7 +270,7 @@ class GolfScene extends Phaser.Scene {
       b.x = b.last.x; b.y = b.last.y; b.vx = b.vy = 0; b.moving = false
       return
     }
-    for (const u of this.bumpers) {
+    for (const u of f.card === 'ghost' ? [] : this.bumpers) {
       const dx = b.x - u.x, dy = b.y - u.y, d = Math.hypot(dx, dy), min = u.r + BALL.radius
       if (d < min && d > 0) {
         b.x = u.x + dx / d * min; b.y = u.y + dy / d * min
@@ -283,6 +287,12 @@ class GolfScene extends Phaser.Scene {
       if (v < BALL.sinkSpeed) { this.sink(p); return }
       // too fast: it lips out and is nudged sideways
       b.vx += -dy / (d || 1) * 60; b.vy += dx / (d || 1) * 60
+    }
+    if (here === '#' && v < 90) {
+      // a ghost ball must not stop inside a wall: keep it rolling out the way it was going (or back)
+      const a = v > 1 ? Math.atan2(b.vy, b.vx) : Math.atan2(b.last.y - b.y, b.last.x - b.x)
+      b.vx = Math.cos(a) * 90; b.vy = Math.sin(a) * 90
+      return
     }
     if (v < 8) {
       b.vx = b.vy = 0
@@ -304,14 +314,26 @@ class GolfScene extends Phaser.Scene {
         const bx = c * CELL, by = TOP + r * CELL
         const nx = Phaser.Math.Clamp(b.x, bx, bx + CELL), ny = Phaser.Math.Clamp(b.y, by, by + CELL)
         const dx = b.x - nx, dy = b.y - ny, d = Math.hypot(dx, dy)
-        if (d >= rad || d === 0) continue
-        const ux = dx / d, uy = dy / d
-        b.x = nx + ux * rad; b.y = ny + uy * rad
+        if (d >= rad) continue
+        let ux, uy
+        if (d === 0) {
+          // centre inside the block: leave through the nearest side that isn't another wall
+          const sides = [[-1, 0, b.x - bx], [1, 0, bx + CELL - b.x], [0, -1, b.y - by], [0, 1, by + CELL - b.y]]
+            .filter(([sx, sy]) => this.grid[r + sy]?.[c + sx] !== '#').sort((p, q) => p[2] - q[2])
+          if (!sides.length) continue
+          ;[ux, uy] = sides[0]
+          b.x = ux ? (ux < 0 ? bx - rad : bx + CELL + rad) : b.x
+          b.y = uy ? (uy < 0 ? by - rad : by + CELL + rad) : b.y
+        } else {
+          ux = dx / d; uy = dy / d
+          b.x = nx + ux * rad; b.y = ny + uy * rad
+        }
         const vn = b.vx * ux + b.vy * uy
         if (vn < 0) {
           b.vx -= (1 + BALL.bounce) * vn * ux
           b.vy -= (1 + BALL.bounce) * vn * uy
           if (vn < -120) sfx.bump()
+          f.bounced = true
         }
       }
     }
@@ -320,7 +342,7 @@ class GolfScene extends Phaser.Scene {
   collideBalls() {
     if (this.players.length < 2) return
     const [a, b] = this.players.map(p => p.ball)
-    if (a.sunk || b.sunk || a.fx.hop > 0 || b.fx.hop > 0) return
+    if (a.sunk || b.sunk || a.fx.hop > 0 || b.fx.hop > 0 || a.fx.card === 'ghost' || b.fx.card === 'ghost') return
     if (this.players.some(p => p.done)) return
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = BALL.radius * 2
     if (d >= min || d === 0) return
@@ -365,8 +387,10 @@ class GolfScene extends Phaser.Scene {
           if (this.phase !== 'roll' && this.phase !== 'between') { this.phase = 'roll'; this.shooter = this.players[this.turn]; this.keepTurn = true }
         }
         if (vn < -60) sfx.bump()
+        f.bounced = true
       }
     }
+    if (f.card === 'ghost') return // a ghost ball passes through every obstacle
     for (const w of this.windmills) {
       const W = R.windmill
       const dx0 = b.x - w.x, dy0 = b.y - w.y
@@ -387,7 +411,6 @@ class GolfScene extends Phaser.Scene {
       const dh = Math.hypot(dx0, dy0), mh = rad + 14
       if (dh < mh && dh > 0) hit(dx0 / dh, dy0 / dh, mh - dh, 0, 0)
     }
-    if (f.card === 'ghost') return
     for (const d of this.doors) {
       const nx = Math.max(d.x, Math.min(b.x, d.x + CELL)), ny = Math.max(d.y, Math.min(b.y, d.y + d.h))
       const ex = b.x - nx, ey = b.y - ny, dist = Math.hypot(ex, ey)
