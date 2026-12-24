@@ -154,3 +154,4 @@ export function stopMusic() {
   musicTimer = null
   musicStartAt = null
 }
+export { tone, noise } // for games that make their own sounds

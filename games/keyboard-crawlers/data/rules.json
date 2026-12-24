@@ -1,0 +1,376 @@
+{
+ "player": {
+  "hp": 100,
+  "hurtPause": 0.55
+ },
+ "timing": {
+  "windup": [
+   1.4,
+   0.979,
+   0.5
+  ],
+  "open": [
+   1.3,
+   0.979,
+   0.5
+  ],
+  "gap": 0.14,
+  "approach": 0.75,
+  "feintAt": 0.35,
+  "shiftAt": 0.4,
+  "mercy": 1.2
+ },
+ "damage": {
+  "base": 14,
+  "perKill": 0.55,
+  "max": 40,
+  "blocked": 0.6
+ },
+ "rampage": {
+  "max": 100,
+  "gain": [
+   6,
+   16
+  ],
+  "kill": 6,
+  "hurt": 30,
+  "decay": 2.5,
+  "seconds": 7,
+  "heal": 0.3,
+  "slow": 1.35,
+  "gold": 2
+ },
+ "gold": {
+  "base": 3,
+  "perTier": 1,
+  "boss": 30
+ },
+ "rewards": {
+  "itemEvery": 5,
+  "shopEvery": 15,
+  "bossEvery": 25
+ },
+ "patterns": [
+  {
+   "id": "basic",
+   "from": 0,
+   "weight": 5,
+   "attacks": 1
+  },
+  {
+   "id": "combo2",
+   "from": 4,
+   "weight": 4,
+   "attacks": 2
+  },
+  {
+   "id": "fast",
+   "from": 8,
+   "weight": 3,
+   "attacks": 1,
+   "windup": 0.75
+  },
+  {
+   "id": "feint",
+   "from": 12,
+   "weight": 3,
+   "attacks": 1,
+   "feint": true,
+   "windup": 1.3
+  },
+  {
+   "id": "shift",
+   "from": 16,
+   "weight": 3,
+   "attacks": 1,
+   "shift": true,
+   "open": 1.4
+  },
+  {
+   "id": "combo3",
+   "from": 20,
+   "weight": 3,
+   "attacks": 3
+  },
+  {
+   "id": "feint2",
+   "from": 32,
+   "weight": 3,
+   "attacks": 2,
+   "feint": true,
+   "shift": true,
+   "windup": 1.3,
+   "open": 1.4
+  }
+ ],
+ "boss": {
+  "attacks": 5,
+  "feint": true,
+  "shift": true,
+  "windup": 1.1,
+  "open": 1.3
+ },
+ "tiers": [
+  {
+   "from": 0,
+   "name": "해골 병사",
+   "kind": "skeleton",
+   "body": "#e8e0c8",
+   "dark": "#a89c80",
+   "eye": "#ff3b3b",
+   "weapon": "bone"
+  },
+  {
+   "from": 10,
+   "name": "녹슨 기사",
+   "kind": "knight",
+   "body": "#a0582e",
+   "dark": "#6a3418",
+   "light": "#d08a52",
+   "eye": "#ffb020",
+   "weapon": "sword",
+   "plume": null
+  },
+  {
+   "from": 22,
+   "name": "강철 기사",
+   "kind": "knight",
+   "body": "#9aa6bc",
+   "dark": "#5a6478",
+   "light": "#d6deec",
+   "eye": "#4ee8ff",
+   "weapon": "halberd",
+   "plume": "#e03030"
+  },
+  {
+   "from": 36,
+   "name": "그림자 괴물",
+   "kind": "horror",
+   "body": "#5a2a7a",
+   "dark": "#341648",
+   "light": "#8a4ab0",
+   "eye": "#c8ff3a",
+   "weapon": "claw"
+  },
+  {
+   "from": 52,
+   "name": "핏빛 기사",
+   "kind": "knight",
+   "body": "#7a1c26",
+   "dark": "#4a0c14",
+   "light": "#c0404c",
+   "eye": "#ffe14a",
+   "weapon": "halberd",
+   "plume": "#1a1a1a"
+  }
+ ],
+ "bossTier": {
+  "name": "문지기",
+  "kind": "boss",
+  "body": "#3e3a4e",
+  "dark": "#24202e",
+  "light": "#6e6884",
+  "eye": "#ff3b3b",
+  "weapon": "great",
+  "plume": "#d4a020"
+ },
+ "items": [
+  {
+   "id": "heart",
+   "name": "철갑 심장",
+   "desc": "최대 체력 +20",
+   "price": 30,
+   "icon": [
+    "..k...k..",
+    ".kgk.kgk.",
+    "kgrrkrrgk",
+    "kgwrrrrgk",
+    "kgrrrrrgk",
+    ".kGrrrGk.",
+    "..kGrGk..",
+    "...kGk...",
+    "....k...."
+   ]
+  },
+  {
+   "id": "vamp",
+   "name": "흡혈 이빨",
+   "desc": "처치할 때마다 체력 +4",
+   "price": 30,
+   "icon": [
+    ".kkkkkkk.",
+    "kRRRRRRRk",
+    "kRwRRRwRk",
+    "kRwRRRwRk",
+    "k.w...w.k",
+    "..w...w..",
+    "...k.k...",
+    ".........",
+    "........."
+   ]
+  },
+  {
+   "id": "focus",
+   "name": "집중의 눈",
+   "desc": "적의 공격이 8% 느려짐",
+   "price": 35,
+   "icon": [
+    ".........",
+    "..kkkkk..",
+    ".kwwwwwk.",
+    "kwwckcwwk",
+    "kwwckcwwk",
+    ".kwwwwwk.",
+    "..kkkkk..",
+    ".........",
+    "........."
+   ]
+  },
+  {
+   "id": "open",
+   "name": "약점 표시",
+   "desc": "약점이 12% 더 오래 보임",
+   "price": 30,
+   "icon": [
+    "....k....",
+    "..kyyyk..",
+    ".ky...yk.",
+    ".y..k..y.",
+    "ky.kyk.yk",
+    ".y..k..y.",
+    ".ky...yk.",
+    "..kyyyk..",
+    "....k...."
+   ]
+  },
+  {
+   "id": "fury",
+   "name": "분노의 뿔",
+   "desc": "폭주 게이지 25% 더 빨리 참",
+   "price": 30,
+   "icon": [
+    ".......k.",
+    "......kok",
+    ".....kok.",
+    "....koyk.",
+    "...koyk..",
+    "..koyok..",
+    ".koook...",
+    "kooook...",
+    "kkkkk...."
+   ]
+  },
+  {
+   "id": "blood",
+   "name": "피의 갑옷",
+   "desc": "폭주할 때 체력 15% 더 회복",
+   "price": 30,
+   "icon": [
+    ".kk...kk.",
+    "kRRk.kRRk",
+    "kRrRkRrRk",
+    "kRrrrrrRk",
+    ".kRrrrRk.",
+    ".kRrrrRk.",
+    ".kRRrRRk.",
+    "..kRRRk..",
+    "...kkk..."
+   ]
+  },
+  {
+   "id": "coin",
+   "name": "금화 주머니",
+   "desc": "골드 30% 더",
+   "price": 25,
+   "icon": [
+    "...kkk...",
+    "..kYYYk..",
+    ".kYyyyYk.",
+    "kYyyYyyYk",
+    "kYyYyYyYk",
+    "kYyyYyyYk",
+    ".kYyyyYk.",
+    "..kYYYk..",
+    "...kkk..."
+   ]
+  },
+  {
+   "id": "thick",
+   "name": "두꺼운 가죽",
+   "desc": "받는 피해 8% 감소",
+   "price": 35,
+   "icon": [
+    ".kkkkkkk.",
+    "kbbbbbbbk",
+    "kbBbbbBbk",
+    "kbbbbbbbk",
+    "kbbBbBbbk",
+    "kbbbbbbbk",
+    "kbBbbbBbk",
+    "kbbbbbbbk",
+    ".kkkkkkk."
+   ]
+  },
+  {
+   "id": "stun",
+   "name": "가시 방패",
+   "desc": "막으면 15% 확률로 기절, 약점 2배 오래",
+   "price": 35,
+   "icon": [
+    "k.k.k.k.k",
+    ".kgggggk.",
+    "kgGgggGgk",
+    ".kgGgGgk.",
+    "kgggGgggk",
+    ".kgGgGgk.",
+    "..kgggk..",
+    "...kgk...",
+    "....k...."
+   ]
+  },
+  {
+   "id": "crit",
+   "name": "처형인의 도끼",
+   "desc": "빠르게 막으면 10% 확률로 즉사",
+   "price": 40,
+   "icon": [
+    "...kkk...",
+    "..kgggk..",
+    ".kgggggkk",
+    ".kggggkbk",
+    "..kggkbk.",
+    "....kbk..",
+    "...kbk...",
+    "..kbk....",
+    ".kkk....."
+   ]
+  },
+  {
+   "id": "phoenix",
+   "name": "불사조 깃털",
+   "desc": "쓰러지면 한 번 되살아남",
+   "price": 60,
+   "max": 3,
+   "icon": [
+    "......kk.",
+    ".....kyok",
+    "....kyook",
+    "...kyook.",
+    "..kyook..",
+    ".kyook...",
+    ".kook....",
+    "kbk......",
+    "k........"
+   ]
+  }
+ ],
+ "shop": {
+  "heal": {
+   "amount": 35,
+   "price": 15
+  },
+  "reroll": 5,
+  "rerollStep": 5,
+  "priceStep": 10
+ }
+}

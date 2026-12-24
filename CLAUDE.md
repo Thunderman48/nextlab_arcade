@@ -7,7 +7,7 @@ Planning happens in a separate Claude chat; the plans are saved in `docs/`. **Re
 ## Planning docs
 - `docs/arcade-plan.md`: how the arcade is put together, booth setup, game lineup, open questions
 - `docs/direction.md`: the style the team likes and the rules every game follows
-- `docs/game-options.md`: every approved game idea, numbered 1–26
+- `docs/game-options.md`: every approved game idea, numbered 1–27
 - `docs/concepts/`: short design docs for individual games (one per prototype)
 - `docs/research/`: research notes behind decisions
 - `docs/ui-style.md`: exact colours, fonts, shapes and components of the UI style

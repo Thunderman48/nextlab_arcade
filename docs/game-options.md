@@ -1,6 +1,6 @@
 # Game Options
 
-All 26 approved game ideas. **Deleted from the arcade 2026-12-23 (user):** #2, #3, #4, #5, #6, #7, #8, #9, #10, #12, #14, #18, #19, #20, #21, #22, #23, #26 (prototypes built and removed; they're in the git history). No game has been chosen for the arcade yet (see `arcade-plan.md`). The live, editable version of this list is the team's Claude Doc "Festival Booth Game: Genre Options".
+All 27 approved game ideas (#27 added by the user on 2026-12-24). **Deleted from the arcade 2026-12-23 (user):** #2, #3, #4, #5, #6, #7, #8, #9, #10, #12, #14, #18, #19, #20, #21, #22, #23, #26 (prototypes built and removed; they're in the git history). No game has been chosen for the arcade yet (see `arcade-plan.md`). The live, editable version of this list is the team's Claude Doc "Festival Booth Game: Genre Options".
 
 Every option is one run or match of about 10–15 minutes.
 
@@ -239,6 +239,15 @@ Top-down mini golf where every shot is a card: power shot, curve, bounce, rewind
 - **Multiplayer:** 2–4 players taking turns, which golf already does.
 - **Good:** everyone knows golf; turn-based multiplayer is easy to build.
 - **Bad:** ball physics must feel right; holes are designed by hand or built from pieces.
+
+---
+
+### 27. Keyboard Crawlers (first-person parry roguelike)
+Added by the user on 2026-12-24. A solo, endless first-person corridor: each enemy attacks from one of four sides and has a weak spot on another. Press WASD to parry, then hit the weak spot; everything dies in one hit. Fast play fills a rampage gauge that heals. Enemies get faster, stronger and trickier the deeper you go; stacking items every few kills and a shop now and then. Looks like Vampire Crawlers (pixel art). See `concepts/keyboard-crawlers.md`.
+
+- **Multiplayer:** none, solo only.
+- **Good:** instantly readable (one enemy, four keys); short, tense runs; every run ends on its own.
+- **Bad:** reaction-based, so the ramp has to be tuned for booth visitors.
 
 ---
 
