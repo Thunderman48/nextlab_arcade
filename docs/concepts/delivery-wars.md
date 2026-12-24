@@ -14,4 +14,4 @@
 - Solo: reach a target of stars.
 
 ## Points
-Stars × 40 to the leaderboard. 2 players: most stars wins.
+One 3-minute match (was 6; changed 2026-12-24, user). 2 players: most stars wins. Solo: reach 20 stars.
