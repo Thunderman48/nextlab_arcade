@@ -438,6 +438,8 @@ class GolfScene extends Phaser.Scene {
 
   sink(p) {
     const b = p.ball
+    // every hole costs at least one stroke (a 공짜 샷, or a ball knocked in before its owner shot)
+    p.strokes = Math.max(1, p.strokes)
     b.sunk = 0.001
     b.moving = false
     b.x = this.cup.x; b.y = this.cup.y
@@ -493,16 +495,15 @@ class GolfScene extends Phaser.Scene {
     this.startHole()
   }
 
+  // the result is strokes (fewer is better) and how far over or under par
   end() {
     const par = this.round.reduce((s, h) => s + h.par, 0)
-    const P0 = R.points
-    const pts = p => Math.max(50, P0.base + (par - p.total) * (p.total <= par ? P0.perUnder : P0.perOver))
-    const label = `파 ${par}`
+    const vsPar = t => (t === par ? '파' : t < par ? `${t - par}` : `+${t - par}`)
     if (this.solo) {
       const p = this.players[0]
-      this.onEnd({ mode: 'team', headline: `${p.total}타`, scoreLabel: label, players: [{ slot: p.slot, name: p.name, score: pts(p), points: pts(p) }] })
+      this.onEnd({ mode: 'team', headline: vsPar(p.total) === '파' ? '파!' : `파 ${par}`, unit: '타', scoreLabel: vsPar(p.total) === '파' ? null : vsPar(p.total), players: [{ slot: p.slot, name: p.name, score: p.total }] })
     } else {
-      this.onEnd({ mode: 'versus', lowerWins: true, players: this.players.map(p => ({ slot: p.slot, name: p.name, score: p.total, points: pts(p) })) })
+      this.onEnd({ mode: 'versus', lowerWins: true, unit: '타', players: this.players.map(p => ({ slot: p.slot, name: p.name, score: p.total })) })
     }
   }
 

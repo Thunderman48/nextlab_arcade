@@ -29,32 +29,37 @@ const CSS = `
  * mode 'team':  played together (co-op or solo): the result is the headline and scoreLabel.
  * players: [{ slot, name, score }]. score is the game's own number (versus: round wins and the like).
  * headline: optional banner text (e.g. '도착!' or '침몰…'). lowerWins: the smallest score wins (golf).
+ * unit: shown after the score (default '점' for team results, none for versus). A tie in versus shows 무승부.
  */
-export function showResults(parent, { mode, players, headline, scoreLabel, lowerWins, onContinue }) {
+export function showResults(parent, { mode, players, headline, scoreLabel, lowerWins, unit, onContinue }) {
   if (!document.getElementById('results-css')) document.head.append(h('style', { id: 'results-css' }, CSS))
   stopMusic()
 
   const scr = h('div', { class: 'screen results' })
   const left = h('div', { class: 'left' })
+  const add = (...els) => left.append(...els.flat().filter(Boolean)) // skips missing rows
 
   if (mode === 'versus') {
     // lowerWins: golf-style, the smallest score wins
     const [w, ...rest] = [...players].sort((a, b) => lowerWins ? a.score - b.score : b.score - a.score)
-    left.append(
-      h('div', { class: 'slab banner bh' }, headline || '승리!'),
-      h('div', { class: 'winner' },
+    const tie = rest.length > 0 && rest[0].score === w.score
+    const sc = p => `${p.score}${unit ?? ''}`
+    add(
+      h('div', { class: 'slab banner bh' }, tie ? '무승부' : headline || '승리!'),
+      // on a tie nobody gets the winner's row
+      tie ? null : h('div', { class: 'winner' },
         h('span', { class: `slab nm bh p${w.slot}bg` }, SHAPE[w.slot], w.name),
-        h('span', { class: 'slab sc num' }, String(w.score))),
-      ...rest.map(p => h('div', { class: 'other' },
+        h('span', { class: 'slab sc num' }, sc(w))),
+      ...(tie ? players : rest).map(p => h('div', { class: 'other' },
         h('span', { class: `slab nm bh p${p.slot}bg` }, SHAPE[p.slot], p.name),
-        h('span', { class: 'slab sc num' }, String(p.score)))))
+        h('span', { class: 'slab sc num' }, sc(p)))))
     sfx.win()
   } else {
-    left.append(
+    add(
       headline ? h('div', { class: 'slab banner bh' }, headline) : null,
       h('div', { class: 'solo-tags' }, players.map(p => h('span', { class: `slab nm bh p${p.slot}bg` }, `${SHAPE[p.slot]} ${p.name}`))),
       // the game's own final score; it is not saved anywhere
-      h('div', { class: 'gainbig' }, h('span', { class: 'n num' }, players[0].score.toLocaleString('ko-KR')), h('span', { class: 'u' }, '점')),
+      h('div', { class: 'gainbig' }, h('span', { class: 'n num' }, players[0].score.toLocaleString('ko-KR')), h('span', { class: 'u' }, unit ?? '점')),
       scoreLabel ? h('div', { class: 'score-line' }, scoreLabel) : null)
     sfx.point()
   }

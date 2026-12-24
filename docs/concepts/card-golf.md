@@ -11,5 +11,8 @@
 - Water: back to where you shot from, with no penalty stroke (changed 2026-12-23, user: a ball knocked in by the rival mustn't help the rival). Sand: the ball stops fast. Bumpers bounce hard.
 - 8 strokes max per hole.
 
-## Points
-Each player: 400 + 60 per stroke under par − 30 per stroke over par (min 50). 2 players: fewest strokes wins.
+## Result
+Strokes, fewer is better (changed 2026-12-24, user reported the points were wrong: the old 400-based points stopped at a minimum of 50, so most rounds showed the same 50점).
+- 2 players: each player's total in 타; the fewer strokes win, and a tie shows 무승부.
+- Solo: the total in 타 and the score against par (e.g. 파 8 with +3, or 파! when exactly on par).
+- Every hole costs at least 1 stroke, so a 공짜 샷 into the cup or a ball knocked in before its owner shot can't make a 0-stroke hole.

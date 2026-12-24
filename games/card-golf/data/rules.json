@@ -66,11 +66,6 @@
   "power",
   "hop"
  ],
- "points": {
-  "base": 400,
-  "perUnder": 60,
-  "perOver": 30
- },
  "windmill": {
   "blade": 78,
   "width": 12,
