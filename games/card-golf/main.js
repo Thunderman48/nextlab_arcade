@@ -1,6 +1,6 @@
 // 카드 골프 (Card Golf, game-options #24).
-// Top-down mini golf over 9 holes. Every shot can be a card that bends the rules,
-// and slimes wander the course kicking resting balls around.
+// Top-down mini golf over 3 holes (첫 홀, then 2 at random). Every shot can be a card that bends
+// the rules, and windmills and sliding walls knock balls around.
 import { runGame, phaserGame } from '../../shared/shell.js'
 import { input } from '../../shared/input.js'
 import { sfx, music } from '../../shared/sfx.js'
@@ -47,6 +47,8 @@ class GolfScene extends Phaser.Scene {
     this.ui = ui
     this.onEnd = onEnd
     this.hole = 0
+    // a round: 첫 홀 first, then holes drawn at random from the rest
+    this.round = [HOLES[0], ...Phaser.Utils.Array.Shuffle(HOLES.slice(1)).slice(0, R.holesPerRound - 1)]
   }
 
   create() {
@@ -69,7 +71,7 @@ class GolfScene extends Phaser.Scene {
 
   // ---------- hole setup ----------
   startHole() {
-    const def = HOLES[this.hole]
+    const def = this.round[this.hole]
     this.hole++
     this.def = def
     this.grid = def.map.map(r => r.split(''))
@@ -106,7 +108,7 @@ class GolfScene extends Phaser.Scene {
     this.aimHeld = 0
     this.drawCourse()
     this.fitCamera()
-    this.hud.setClock(`${this.hole}/${HOLES.length}`)
+    this.hud.setClock(`${this.hole}/${this.round.length}`)
     this.hud.popup(`PAR ${def.par}`, def.name)
     this.updateScores()
   }
@@ -477,7 +479,7 @@ class GolfScene extends Phaser.Scene {
     for (const p of this.players) p.strokes = 0
     this.updateScores()
     await new Promise(r => setTimeout(r, 1600))
-    if (this.hole >= HOLES.length) return this.end()
+    if (this.hole >= this.round.length) return this.end()
     // everyone picks a new card
     this.picking = true
     for (const p of this.players) {
@@ -492,7 +494,7 @@ class GolfScene extends Phaser.Scene {
   }
 
   end() {
-    const par = HOLES.reduce((s, h) => s + h.par, 0)
+    const par = this.round.reduce((s, h) => s + h.par, 0)
     const P0 = R.points
     const pts = p => Math.max(50, P0.base + (par - p.total) * (p.total <= par ? P0.perUnder : P0.perOver))
     const label = `파 ${par}`
