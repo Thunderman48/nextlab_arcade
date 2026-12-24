@@ -104,7 +104,7 @@ Every approved idea got a prototype; on 2026-12-23 the user deleted 13 of them (
 | 10 | 커닝 Panic | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 11 | 배달 Rider Wars → **배달 라이더 워즈** | `delivery-wars` | 1–2 | One-screen city, star ratings, ram to steal orders; 3-minute match, solo target 20 stars (user, 2026-12-24) |
 | 12 | Friendly Fire Extraction | — | — | Deleted (user, 2026-12-23); it's in the git history |
-| 13 | One Boat, Four Oars → **한배 탄 사이** | `one-boat` | 1–2 | One river to a waterfall, about 2 minutes (river cut to a third, user, 2026-12-24) |
+| 13 | One Boat, Four Oars → **한배 탄 사이** | `one-boat` | 1–2 | One river to a waterfall, about 1 minute (river cut to a sixth of the original, user, 2026-12-24) |
 | 14 | Tilt Island | — | — | Deleted (user, 2026-12-23); it's in the git history |
 | 15 | Cake Run → **케이크 배달** | `cake-run` | 1–2 | Starts with 20 layers and loses them; a short set course of spike waves, food trucks, narrow gates; top-heavy wobble (user, 2026-12-23) |
 | 16 | Noodle Knights → **국수 기사단** | `noodle-knights` | 2 | Top-down sumo with springy giant weapons; 5 arenas; first to 5, swing knockback +10% with a small extra at the tip (user, 2026-12-23) |

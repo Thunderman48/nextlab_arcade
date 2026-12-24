@@ -1,5 +1,5 @@
 {
- "riverLength": 30000,
+ "riverLength": 15000,
  "metersPerPixel": 0.05,
  "hull": 5,
  "boat": {
