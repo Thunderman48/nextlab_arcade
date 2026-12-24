@@ -1,5 +1,7 @@
 # nextlab_arcade
 
+https://thunderman48.github.io/nextlab_arcade/index.html
+
 A browser arcade of small games for our school club's festival booth, hosted on GitHub Pages.
 
 **Status:** planning. See `docs/` for the plans:
